@@ -567,11 +567,18 @@
             msg += ' Registro histórico: puede ingresar el kilometraje que tenía el vehículo en esa fecha.';
             return msg;
         }
+        const salidaEl = form.querySelector('#km_salida') || form.querySelector('[name="km_salida"]');
+        const salida = salidaEl ? Number(salidaEl.value || 0) : 0;
+        const hintMode = target.getAttribute('data-km-mode') === 'hint';
         if (target.hasAttribute('data-km-regreso')) {
-            const salidaEl = form.querySelector('#km_salida') || form.querySelector('[name="km_salida"]');
-            const salida = salidaEl ? Number(salidaEl.value || 0) : 0;
-            const minKm = Math.max(kmNum, salida);
-            msg += ' Mínimo para regreso: ' + formatKmHint(minKm) + ' km (salida: ' + formatKmHint(salida) + ').';
+            if (hintMode) {
+                msg += ' El regreso debe ser igual o mayor al de salida (' + formatKmHint(salida) + ' km).';
+            } else {
+                const minKm = Math.max(kmNum, salida);
+                msg += ' Mínimo para regreso: ' + formatKmHint(minKm) + ' km (salida: ' + formatKmHint(salida) + ').';
+            }
+        } else if (hintMode) {
+            msg += ' En una comisión ya registrada puede ser menor al odómetro de hoy.';
         } else {
             msg += ' Debe ser igual o mayor.';
         }
@@ -613,10 +620,16 @@
                 const historico = isKmHistorico(form);
                 targets.forEach(function (target) {
                     const mode = target.getAttribute('data-km-mode') || 'fill';
-                    let minKm = historico ? 0 : Number(km);
-                    if (!historico && target.hasAttribute('data-km-regreso')) {
-                        const salidaEl = form.querySelector('#km_salida') || form.querySelector('[name="km_salida"]');
-                        minKm = Math.max(minKm, salidaEl ? Number(salidaEl.value || 0) : 0);
+                    const salidaEl = form.querySelector('#km_salida') || form.querySelector('[name="km_salida"]');
+                    const salida = salidaEl ? Number(salidaEl.value || 0) : 0;
+                    let minKm = 0;
+                    if (mode !== 'hint') {
+                        minKm = historico ? 0 : Number(km);
+                        if (!historico && target.hasAttribute('data-km-regreso')) {
+                            minKm = Math.max(minKm, salida);
+                        }
+                    } else if (target.hasAttribute('data-km-regreso')) {
+                        minKm = salida;
                     }
                     target.min = String(minKm);
                     if (!historico && mode === 'fill' && (forceFill || !target.value || Number(target.value) < Number(km))) {

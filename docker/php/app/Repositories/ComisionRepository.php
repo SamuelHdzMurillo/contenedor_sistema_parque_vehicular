@@ -173,8 +173,8 @@ final class ComisionRepository extends BaseRepository
                 responsable_regreso_nombre, responsable_regreso_id,
                 destino, motivo, fecha, hora_salida, km_salida, combustible_salida,
                 tanque_adicional, tanque_adicional_salida, tanque_adicional_regreso, tanque_adicional_tipo_gasolina_id,
-                observaciones, estado, created_by
-             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                observaciones, observaciones_salida, observaciones_regreso, estado, created_by
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [
                 $data['folio'],
                 (int) $data['vehiculo_id'],
@@ -195,6 +195,8 @@ final class ComisionRepository extends BaseRepository
                 $data['tanque_adicional_regreso'] ?? null,
                 $data['tanque_adicional_tipo_gasolina_id'] ?? null,
                 $data['observaciones'] ?? null,
+                $data['observaciones_salida'] ?? null,
+                $data['observaciones_regreso'] ?? null,
                 $data['estado'] ?? 'borrador',
                 $data['created_by'] ?? null,
             ]
@@ -213,7 +215,8 @@ final class ComisionRepository extends BaseRepository
                 km_salida = ?, km_regreso = ?, combustible_salida = ?, combustible_regreso = ?,
                 tanque_adicional = ?, tanque_adicional_salida = ?, tanque_adicional_regreso = ?, tanque_adicional_tipo_gasolina_id = ?,
                 km_recorridos = ?, litros_consumidos = ?, rendimiento = ?,
-                observaciones = ?, firma_digital = ?, estado = ?, updated_at = NOW()
+                observaciones = ?, observaciones_salida = ?, observaciones_regreso = ?,
+                firma_digital = ?, estado = ?, updated_at = NOW()
              WHERE id = ?',
             [
                 (int) $data['vehiculo_id'],
@@ -240,6 +243,8 @@ final class ComisionRepository extends BaseRepository
                 $data['litros_consumidos'] ?? null,
                 $data['rendimiento'] ?? null,
                 $data['observaciones'] ?? null,
+                $data['observaciones_salida'] ?? null,
+                $data['observaciones_regreso'] ?? null,
                 $data['firma_digital'] ?? null,
                 $data['estado'],
                 $id,

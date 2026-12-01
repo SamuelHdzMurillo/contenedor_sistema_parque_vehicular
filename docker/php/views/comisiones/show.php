@@ -123,7 +123,7 @@ $renderHerramientas = static function (array $tipos, string $estadoLabel = 'Entr
             <p class="mt-2"><strong>Destino:</strong> <?= e($c['destino']) ?></p>
             <p><strong>Motivo:</strong> <?= e($c['motivo']) ?></p>
             <?php if (!empty($c['observaciones'])): ?>
-            <p><strong>Observaciones:</strong> <?= e($c['observaciones']) ?></p>
+            <p><strong>Observaciones de la comisión:</strong> <?= e($c['observaciones']) ?></p>
             <?php endif; ?>
 
             <hr style="margin:1.25rem 0;border:none;border-top:1px solid var(--border-color)">
@@ -156,6 +156,10 @@ $renderHerramientas = static function (array $tipos, string $estadoLabel = 'Entr
                 <?php endif; ?>
             </div>
 
+            <?php if (!empty($c['observaciones_salida'])): ?>
+            <p class="mt-2"><strong>Observaciones de salida:</strong> <?= e($c['observaciones_salida']) ?></p>
+            <?php endif; ?>
+
             <h4 style="margin:1.25rem 0 .5rem;font-size:.9rem">Luces del tablero encendidas</h4>
             <?= $renderLuces($c['luces_salida'] ?? []) ?>
 
@@ -183,6 +187,10 @@ $renderHerramientas = static function (array $tipos, string $estadoLabel = 'Entr
                 <div class="meta-item"><label>Tanque adicional</label><span><?= e($c['tanque_adicional_tipo_gasolina_nombre'] ?? '—') ?> — <?= $c['tanque_adicional_regreso'] !== null ? e(combustible_fraccion_etiqueta($c['tanque_adicional_regreso'])) . ' al regresar' : '—' ?></span></div>
                 <?php endif; ?>
             </div>
+
+            <?php if (!empty($c['observaciones_regreso'])): ?>
+            <p class="mt-2"><strong>Observaciones de regreso:</strong> <?= e($c['observaciones_regreso']) ?></p>
+            <?php endif; ?>
 
             <h4 style="margin:1.25rem 0 .5rem;font-size:.9rem">Luces del tablero encendidas</h4>
             <?= $renderLuces($c['luces_regreso'] ?? []) ?>
@@ -238,7 +246,7 @@ $renderHerramientas = static function (array $tipos, string $estadoLabel = 'Entr
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="observaciones_fin">Observaciones de regreso</label>
-                    <textarea id="observaciones_fin" name="observaciones" class="form-textarea"><?= e((string) old('observaciones', '')) ?></textarea>
+                    <textarea id="observaciones_fin" name="observaciones_regreso" class="form-textarea"><?= e((string) old('observaciones_regreso', '')) ?></textarea>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Luces del tablero encendidas (al regreso)</label>

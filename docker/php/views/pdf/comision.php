@@ -226,6 +226,9 @@ $filaCampos = static function (array $campos, callable $campo, int $cols = 3): v
                 </td>
             </tr>
         </table>
+        <div class="inline-block" style="margin-top:4px;"><span class="lbl">Observaciones de la comisión</span>
+            <div class="box"><?= e(pdf_val(is_array($c) ? ($c['observaciones'] ?? null) : null)) ?: '&nbsp;' ?></div>
+        </div>
     </div>
 
     <div class="section">
@@ -256,7 +259,7 @@ $filaCampos = static function (array $campos, callable $campo, int $cols = 3): v
             ['Nivel tanque adicional (salida)', !empty($c['tanque_adicional']) && isset($c['tanque_adicional_salida']) ? combustible_fraccion_etiqueta($c['tanque_adicional_salida']) : ''],
         ], $campo); ?>
         <div class="inline-block"><span class="lbl">Observaciones de salida</span>
-            <div class="box"><?= e(pdf_val($c['observaciones'] ?? null)) ?: '&nbsp;' ?></div>
+            <div class="box"><?= e(pdf_val(is_array($c) ? ($c['observaciones_salida'] ?? null) : null)) ?: '&nbsp;' ?></div>
         </div>
         <div class="luz-block-label">Niveles de líquidos (salida)</div>
         <?= $renderNivelesPdf($c['niveles_salida'] ?? []) ?>
@@ -284,6 +287,9 @@ $filaCampos = static function (array $campos, callable $campo, int $cols = 3): v
             <span><strong>Placas:</strong> <?= e(pdf_val($c['placas'] ?? null)) ?: '—' ?></span>
             <span><strong>Responsable del vehículo (conductor asignado):</strong> <?= e(pdf_val($c['conductor_nombre'] ?? null)) ?: '—' ?></span>
             <span><strong>Destino:</strong> <?= e(pdf_val($c['destino'] ?? null)) ?: '—' ?></span>
+            <?php if (is_array($c) && trim((string) ($c['observaciones'] ?? '')) !== ''): ?>
+            <br><span><strong>Observaciones de la comisión:</strong> <?= e((string) $c['observaciones']) ?></span>
+            <?php endif; ?>
         </div>
         <?php elseif (!$mostrarSalida): ?>
         <div class="section">
@@ -310,6 +316,9 @@ $filaCampos = static function (array $campos, callable $campo, int $cols = 3): v
                     </td>
                 </tr>
             </table>
+            <div class="inline-block" style="margin-top:4px;"><span class="lbl">Observaciones de la comisión</span>
+                <div class="box"><?= e(pdf_val(is_array($c) ? ($c['observaciones'] ?? null) : null)) ?: '&nbsp;' ?></div>
+            </div>
         </div>
         <?php endif; ?>
 
@@ -326,6 +335,9 @@ $filaCampos = static function (array $campos, callable $campo, int $cols = 3): v
                 ['Rendimiento (km/L)', isset($c['rendimiento']) ? number_format((float) $c['rendimiento'], 2) : ''],
                 ['Litros consumidos', isset($c['litros_consumidos']) ? number_format((float) $c['litros_consumidos'], 2) : ''],
             ], $campo); ?>
+            <div class="inline-block"><span class="lbl">Observaciones de regreso</span>
+                <div class="box"><?= e(pdf_val(is_array($c) ? ($c['observaciones_regreso'] ?? null) : null)) ?: '&nbsp;' ?></div>
+            </div>
             <div class="luz-block-label">Niveles de líquidos (regreso)</div>
             <?= $renderNivelesPdf($c['niveles_regreso'] ?? []) ?>
             <div class="luz-block-label">Luces del tablero encendidas (regreso)</div>

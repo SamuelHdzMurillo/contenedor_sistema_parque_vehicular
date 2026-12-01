@@ -193,7 +193,7 @@ if ($herramientasSalida === [] && !empty($vehiculo_herramientas_preset) && is_ar
                 <small class="form-hint text-muted">Quien traerá el vehículo de regreso, si es distinto al conductor de salida.</small>
             </div>
             <div class="form-group mb-0">
-                <label class="form-label" for="observaciones">Observaciones</label>
+                <label class="form-label" for="observaciones">Observaciones de la comisión</label>
                 <textarea id="observaciones" name="observaciones" class="form-textarea" rows="2"><?= e((string) old('observaciones')) ?></textarea>
             </div>
         </div>
@@ -203,6 +203,11 @@ if ($herramientasSalida === [] && !empty($vehiculo_herramientas_preset) && is_ar
         <summary>Estado del vehículo a la salida</summary>
         <div class="comision-form-section-body">
             <p class="card-header-hint mb-2">Luces, líquidos, herramientas y combustible se precargan del vehículo. Expanda solo si necesita registrar algo distinto.</p>
+
+            <div class="form-group">
+                <label class="form-label" for="observaciones_salida">Observaciones de salida</label>
+                <textarea id="observaciones_salida" name="observaciones_salida" class="form-textarea" rows="2"><?= e((string) old('observaciones_salida')) ?></textarea>
+            </div>
 
             <div class="form-group">
                 <label class="form-label">Luces del tablero encendidas</label>

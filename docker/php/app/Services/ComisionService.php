@@ -125,6 +125,7 @@ final class ComisionService
         $data = $this->normalizeCombustiblePostKeys($data);
         $data = $this->coalesceCombustiblePost($data, 'combustible_salida', 100.0);
         $data['combustible_salida'] = $this->resolveCombustiblePercent($data, 'combustible_salida', 100.0);
+        $data = $this->normalizeObservaciones($data);
         $data['folio'] = $this->repo->generateFolio();
         $data['estado'] = 'borrador';
         $id = $this->repo->create($data);
@@ -157,6 +158,7 @@ final class ComisionService
             $data = $this->normalizeCombustiblePostKeys($data);
             $data = $this->sanitizeCombustibleInputForUpdate($data);
             $data = $this->applyCombustibleFields($data, $before);
+            $data = $this->normalizeObservaciones($data);
 
             $merged = array_merge($before, $data);
             $merged['vehiculo_id'] = (int) ($data['vehiculo_id'] ?? $before['vehiculo_id']);
@@ -705,6 +707,7 @@ final class ComisionService
 
             $data = $this->normalizeCombustiblePostKeys($data);
             $data = $this->normalizeTanqueAdicional($data, $comision, 'finalizar');
+            $data = $this->normalizeObservaciones($data);
             $merged = array_merge($comision, $data);
             $merged['combustible_regreso'] = $this->resolveCombustiblePercent(
                 $data,
@@ -818,6 +821,19 @@ final class ComisionService
         } catch (\Throwable $e) {
             return user_facing_error($e, 'No se pudo cancelar la comisión.');
         }
+    }
+
+    private function normalizeObservaciones(array $data): array
+    {
+        foreach (['observaciones', 'observaciones_salida', 'observaciones_regreso'] as $campo) {
+            if (!array_key_exists($campo, $data)) {
+                continue;
+            }
+            $texto = trim((string) $data[$campo]);
+            $data[$campo] = $texto === '' ? null : $texto;
+        }
+
+        return $data;
     }
 
     private function validateInicio(int $vehiculoId, int $kmSalida, ?int $excludeId = null): void
@@ -958,15 +974,8 @@ final class ComisionService
             throw new \InvalidArgumentException('Vehículo no encontrado.');
         }
 
-        $kmActual = (int) $vehiculo['kilometraje_actual'];
-        if ($kmActual !== $kmAnterior) {
-            throw new \InvalidArgumentException(sprintf(
-                'No se puede ajustar el kilometraje: el odómetro actual (%s km) no coincide con el km de regreso registrado (%s km).',
-                number_format($kmActual),
-                number_format($kmAnterior)
-            ));
-        }
-
+        // Corrección intencional: el odómetro queda en el km de regreso nuevo,
+        // aunque hoy no coincida con el regreso que estaba guardado.
         if (!$this->vehiculos->setKilometraje($vehiculoId, $kmNuevo, auth_id())) {
             throw new \RuntimeException('No se pudo actualizar el kilometraje del vehículo.');
         }

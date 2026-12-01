@@ -139,8 +139,12 @@ if ($nombreRegreso !== '') {
             <textarea id="motivo" name="motivo" class="form-textarea" required><?= e($c['motivo']) ?></textarea>
         </div>
         <div class="form-group">
-            <label class="form-label" for="observaciones">Observaciones</label>
+            <label class="form-label" for="observaciones">Observaciones de la comisión</label>
             <textarea id="observaciones" name="observaciones" class="form-textarea"><?= e($c['observaciones'] ?? '') ?></textarea>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="observaciones_salida">Observaciones de salida</label>
+            <textarea id="observaciones_salida" name="observaciones_salida" class="form-textarea"><?= e($c['observaciones_salida'] ?? '') ?></textarea>
         </div>
 
         <?php
@@ -238,6 +242,10 @@ if ($nombreRegreso !== '') {
                 <input type="number" id="km_regreso" name="km_regreso" class="form-control" required min="<?= (int) ($c['km_salida'] ?? 0) ?>" value="<?= e((string) ($c['km_regreso'] ?? '')) ?>" data-km-target data-km-mode="hint" data-km-regreso>
                 <small class="form-hint text-muted" data-km-hint></small>
             </div>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="observaciones_regreso">Observaciones de regreso</label>
+            <textarea id="observaciones_regreso" name="observaciones_regreso" class="form-textarea"><?= e($c['observaciones_regreso'] ?? '') ?></textarea>
         </div>
         <?php
         $lucesRegreso = $c['luces_regreso'] ?? [];
