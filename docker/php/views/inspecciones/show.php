@@ -58,6 +58,52 @@ $daniosAbiertos = $danios_abiertos ?? [];
     </div>
 </div>
 
+<div class="card mb-2" id="documento">
+    <div class="card-header">
+        <h3>Documento firmado</h3>
+        <p class="card-header-hint">Imprima el formato, fírmelo y guarde aquí el PDF, igual que en las comisiones.</p>
+    </div>
+    <div class="card-body">
+        <?php $tieneDocumento = !empty($i['documento_ruta']); ?>
+        <div class="comision-doc-panel">
+            <div class="comision-doc-panel-head">
+                <h3>Inspección <?= e(inspeccion_folio($i)) ?></h3>
+                <span class="badge <?= $tieneDocumento ? 'badge-success' : 'badge-warning' ?>"><?= $tieneDocumento ? 'Guardado' : 'Pendiente' ?></span>
+            </div>
+            <div class="comision-doc-panel-body">
+                <div class="comision-doc-status<?= $tieneDocumento ? ' is-loaded' : '' ?>">
+                    <div class="comision-doc-status-icon">PDF</div>
+                    <div class="comision-doc-status-text">
+                        <?php if ($tieneDocumento): ?>
+                        <strong>Documento firmado disponible</strong>
+                        <span>El PDF ya está registrado en el expediente de la inspección.</span>
+                        <?php else: ?>
+                        <strong>Sin documento firmado</strong>
+                        <span>Descargue el formato, fírmelo y súbalo en PDF.</span>
+                        <?php endif; ?>
+                    </div>
+                </div>
+                <div class="comision-doc-actions">
+                    <a href="<?= url('formatos/inspeccion/' . $i['id']) ?>" class="btn btn-sm btn-secondary" target="_blank">Descargar formato</a>
+                    <?php if ($tieneDocumento): ?>
+                    <a href="<?= e(url('storage/uploads/' . ltrim((string) $i['documento_ruta'], '/'))) ?>" target="_blank" class="btn btn-sm btn-secondary">Ver PDF firmado</a>
+                    <?php endif; ?>
+                </div>
+                <?php if (can('inspecciones.update')): ?>
+                <form action="<?= url('inspecciones/' . $i['id'] . '/documento') ?>" method="post" enctype="multipart/form-data" class="comision-doc-upload">
+                    <?= csrf_field() ?>
+                    <span class="comision-doc-upload-label"><?= $tieneDocumento ? 'Reemplazar archivo' : 'Guardar PDF firmado' ?></span>
+                    <input type="file" name="archivo" class="form-control" accept="application/pdf" required>
+                    <div class="comision-doc-upload-actions">
+                        <button type="submit" class="btn btn-sm btn-primary"><?= $tieneDocumento ? 'Reemplazar documento' : 'Guardar documento' ?></button>
+                    </div>
+                </form>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+</div>
+
 <?php if ($daniosAbiertos !== []): ?>
 <div class="card mb-2">
     <div class="card-header"><h3>Daños no resueltos al momento de la inspección</h3></div>

@@ -57,6 +57,14 @@ final class InspeccionController extends BaseController
         }
     }
 
+    public function cargarDocumento(Request $request, string $id): never
+    {
+        $this->validateCsrf($request);
+        $error = $this->inspecciones->cargarDocumento((int) $id, $request->file('archivo'));
+        flash($error ? 'error' : 'success', $error ?? 'Documento firmado guardado correctamente.');
+        $this->redirect('inspecciones/' . $id . '#documento');
+    }
+
     public function show(Request $request, string $id): never
     {
         $data = $this->inspecciones->find((int) $id);

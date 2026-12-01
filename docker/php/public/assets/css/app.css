@@ -43,6 +43,15 @@
     --danger-bg: #f8d7da;
     --info: #17a2b8;
     --info-bg: #d1ecf1;
+
+    --btn-secondary-bg: #e4e7ea;
+    --btn-secondary-color: #1a1d21;
+    --btn-secondary-border: #5c636a;
+    --btn-secondary-hover: #d5d9de;
+
+    --bg-card: var(--bg-surface);
+    --primary: var(--color-primary);
+    --text: var(--text-primary);
 }
 
 [data-theme="dark"] {
@@ -70,6 +79,11 @@
     --warning-bg: rgba(240,173,78,.15);
     --danger-bg: rgba(220,53,69,.15);
     --info-bg: rgba(23,162,184,.15);
+
+    --btn-secondary-bg: #4a4a4a;
+    --btn-secondary-color: #ffffff;
+    --btn-secondary-border: #b5b5b5;
+    --btn-secondary-hover: #5c5c5c;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -92,6 +106,7 @@ a:hover { color: var(--color-primary-hover); text-decoration: underline; }
 .app-shell {
     display: flex;
     min-height: 100vh;
+    max-width: 100%;
 }
 
 .sidebar {
@@ -197,6 +212,8 @@ a:hover { color: var(--color-primary-hover); text-decoration: underline; }
     margin-left: var(--sidebar-width);
     display: flex;
     flex-direction: column;
+    min-width: 0;
+    max-width: 100%;
     min-height: 100vh;
     transition: margin-left var(--transition);
 }
@@ -355,6 +372,8 @@ a:hover { color: var(--color-primary-hover); text-decoration: underline; }
 
 .main-content {
     flex: 1;
+    min-width: 0;
+    max-width: 100%;
     padding: 1.5rem;
 }
 
@@ -412,6 +431,8 @@ a:hover { color: var(--color-primary-hover); text-decoration: underline; }
     justify-content: space-between;
     gap: 1rem;
     margin-bottom: 1.5rem;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .page-title {
@@ -432,6 +453,8 @@ a:hover { color: var(--color-primary-hover); text-decoration: underline; }
     flex-wrap: wrap;
     gap: .5rem;
     align-items: center;
+    flex-shrink: 0;
+    max-width: 100%;
 }
 
 .breadcrumb {
@@ -453,6 +476,8 @@ a:hover { color: var(--color-primary-hover); text-decoration: underline; }
     border: 1px solid var(--border-color);
     border-radius: var(--radius);
     overflow: hidden;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .card-header {
@@ -870,7 +895,23 @@ a:hover { color: var(--color-primary-hover); text-decoration: underline; }
 }
 
 /* ——— Tables ——— */
-.table-responsive { overflow-x: auto; }
+.table-responsive {
+    overflow-x: auto;
+    max-width: 100%;
+}
+
+td.table-actions {
+    position: sticky;
+    right: 0;
+    background: var(--bg-surface);
+    z-index: 1;
+    white-space: nowrap;
+    box-shadow: -8px 0 10px -8px rgba(0, 0, 0, .45);
+}
+
+.table tbody tr:hover td.table-actions {
+    background: var(--bg-surface);
+}
 
 .table {
     width: 100%;
@@ -900,7 +941,7 @@ a:hover { color: var(--color-primary-hover); text-decoration: underline; }
 .table-actions {
     display: flex;
     gap: .35rem;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
 }
 
 /* ——— Badges ——— */
@@ -933,7 +974,7 @@ a:hover { color: var(--color-primary-hover); text-decoration: underline; }
     gap: .4rem;
     padding: .5rem 1rem;
     font-size: .875rem;
-    font-weight: 500;
+    font-weight: 600;
     border-radius: var(--radius);
     border: 1px solid transparent;
     cursor: pointer;
@@ -941,9 +982,14 @@ a:hover { color: var(--color-primary-hover); text-decoration: underline; }
     transition: all var(--transition);
     line-height: 1.4;
     font-family: inherit;
+    flex-shrink: 0;
+    white-space: nowrap;
+    color: var(--text-primary);
+    background: var(--btn-secondary-bg);
+    border-color: var(--btn-secondary-border);
 }
 
-.btn:hover { text-decoration: none; }
+.btn:hover { text-decoration: none; color: var(--text-primary); }
 
 .btn-primary {
     background: var(--color-accent);
@@ -968,12 +1014,15 @@ a:hover { color: var(--color-primary-hover); text-decoration: underline; }
 }
 
 .btn-secondary {
-    background: var(--bg-surface);
-    color: var(--text-primary);
-    border-color: var(--border-color);
+    background: var(--btn-secondary-bg);
+    color: var(--btn-secondary-color);
+    border-color: var(--btn-secondary-border);
 }
 
-.btn-secondary:hover { background: var(--bg-body); }
+.btn-secondary:hover {
+    background: var(--btn-secondary-hover);
+    color: var(--btn-secondary-color);
+}
 
 .btn-info {
     background: var(--info);
@@ -2401,10 +2450,10 @@ details[open] > .servicios-picker-item--add .servicios-picker-chip--add {
     flex: 1;
     min-width: 3rem;
     padding: .4rem .35rem;
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--btn-secondary-border);
     border-radius: var(--radius);
-    background: var(--bg-card);
-    color: var(--text-secondary);
+    background: var(--btn-secondary-bg);
+    color: var(--btn-secondary-color);
     font-size: .75rem;
     font-weight: 600;
     cursor: pointer;
@@ -3062,7 +3111,11 @@ a.tab-btn {
     border-bottom: 1px solid var(--border-color);
 }
 
-.filters-bar .form-group { margin-bottom: 0; flex: 1; min-width: 140px; }
+.filters-bar .form-group { margin-bottom: 0; flex: 1; min-width: 140px; max-width: 100%; }
+
+.filters-bar > .btn {
+    align-self: flex-end;
+}
 
 /* ——— Empty state ——— */
 .empty-state {
@@ -3575,23 +3628,25 @@ a.tab-btn {
     cursor: pointer;
 }
 
+input[type="file"]::file-selector-button,
 .comision-doc-upload .form-control[type="file"]::file-selector-button {
-    padding: .35rem .75rem;
+    padding: .4rem .85rem;
     margin-right: .75rem;
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--color-accent-hover);
     border-radius: var(--radius);
-    background: var(--bg-input);
-    color: var(--text-primary);
+    background: var(--color-accent);
+    color: #fff;
     font-family: inherit;
     font-size: .8rem;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
-    transition: border-color var(--transition), background var(--transition);
+    transition: background var(--transition);
 }
 
+input[type="file"]::file-selector-button:hover,
 .comision-doc-upload .form-control[type="file"]::file-selector-button:hover {
-    border-color: var(--color-primary);
-    background: var(--color-primary-light);
+    background: var(--color-accent-hover);
+    color: #fff;
 }
 
 .comision-doc-upload-actions {

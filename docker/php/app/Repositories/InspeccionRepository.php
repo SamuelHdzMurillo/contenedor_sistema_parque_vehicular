@@ -137,6 +137,14 @@ final class InspeccionRepository extends BaseRepository
         return ((int) ($this->fetchOne($sql, $params)['c'] ?? 0)) > 0;
     }
 
+    public function updateDocumento(int $id, string $ruta): bool
+    {
+        return $this->execute(
+            'UPDATE inspecciones SET documento_ruta = ? WHERE id = ?',
+            [$ruta, $id]
+        );
+    }
+
     public function updateWithItems(int $id, array $data, array $items, array $lucesTablero = []): bool
     {
         $this->db->beginTransaction();

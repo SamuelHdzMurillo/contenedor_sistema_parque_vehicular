@@ -88,6 +88,7 @@ $router->get('comisiones/{id}/documentos/combinado', [ComisionController::class,
 $router->get('inspecciones', [InspeccionController::class, 'index'], $perm('inspecciones.read'));
 $router->get('inspecciones/create', [InspeccionController::class, 'create'], $perm('inspecciones.create'));
 $router->post('inspecciones', [InspeccionController::class, 'store'], $perm('inspecciones.create'));
+$router->post('inspecciones/{id}/documento', [InspeccionController::class, 'cargarDocumento'], $perm('inspecciones.update'));
 $router->get('inspecciones/{id}', [InspeccionController::class, 'show'], $perm('inspecciones.read'));
 $router->get('inspecciones/{id}/edit', [InspeccionController::class, 'edit'], $perm('inspecciones.update'));
 $router->post('inspecciones/{id}', [InspeccionController::class, 'update'], $perm('inspecciones.update'));

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Helpers\FileUploader;
 use App\Repositories\AlertaRepository;
 use App\Repositories\CatalogoRepository;
 use App\Repositories\DanioRepository;
@@ -67,6 +68,38 @@ final class InspeccionService
         $daniosAbiertos = $this->danios->getAbiertosPorVehiculo((int) $data['vehiculo_id'], $hasta);
 
         return ['inspeccion' => $data, 'danios_abiertos' => $daniosAbiertos];
+    }
+
+    public function cargarDocumento(int $id, ?array $file): ?string
+    {
+        $inspeccion = $this->repo->findById($id);
+        if ($inspeccion === null) {
+            return 'Inspección no encontrada.';
+        }
+        if ($file === null) {
+            return 'Debe seleccionar el PDF firmado.';
+        }
+
+        try {
+            $ruta = FileUploader::uploadDocument($file, 'inspecciones/documentos');
+            if ($ruta === null) {
+                return 'No se pudo guardar el documento.';
+            }
+
+            $anterior = trim((string) ($inspeccion['documento_ruta'] ?? ''));
+            if (!$this->repo->updateDocumento($id, $ruta)) {
+                $this->borrarArchivo($ruta);
+                return 'No se pudo registrar el documento en la inspección.';
+            }
+            if ($anterior !== '' && $anterior !== $ruta) {
+                $this->borrarArchivo($anterior);
+            }
+
+            AuditService::log('UPDATE', 'inspecciones', $id, null, ['documento_ruta' => $ruta]);
+            return null;
+        } catch (\Throwable $e) {
+            return user_facing_error($e, 'No se pudo guardar el documento firmado.');
+        }
     }
 
     public function eliminar(int $id): ?string
@@ -308,12 +341,8 @@ final class InspeccionService
     /** @param array<string, mixed> $inspeccion */
     private function eliminarArchivosInspeccion(array $inspeccion): void
     {
-        $ruta = trim((string) ($inspeccion['firma_digital'] ?? ''));
-        if ($ruta !== '') {
-            $path = storage_path('uploads/' . ltrim($ruta, '/'));
-            if (is_file($path)) {
-                @unlink($path);
-            }
+        foreach (['firma_digital', 'documento_ruta'] as $campo) {
+            $this->borrarArchivo((string) ($inspeccion[$campo] ?? ''));
         }
 
         foreach ($inspeccion['fotos'] ?? [] as $foto) {
@@ -321,10 +350,19 @@ final class InspeccionService
             if ($rutaFoto === '') {
                 continue;
             }
-            $path = storage_path('uploads/' . ltrim($rutaFoto, '/'));
-            if (is_file($path)) {
-                @unlink($path);
-            }
+            $this->borrarArchivo($rutaFoto);
+        }
+    }
+
+    private function borrarArchivo(string $ruta): void
+    {
+        $ruta = trim($ruta);
+        if ($ruta === '') {
+            return;
+        }
+        $path = storage_path('uploads/' . ltrim($ruta, '/'));
+        if (is_file($path)) {
+            @unlink($path);
         }
     }
 }
