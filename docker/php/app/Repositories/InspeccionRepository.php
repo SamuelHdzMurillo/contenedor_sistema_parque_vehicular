@@ -107,22 +107,35 @@ final class InspeccionRepository extends BaseRepository
         return null;
     }
 
-    public function generateFolio(): string
+    /**
+     * Folio INS-AAAA-0001. El consecutivo se reinicia en 0001 al cambiar de año.
+     */
+    public function generateFolio(?string $fecha = null): string
     {
-        $year = date('Y');
+        $year = $this->folioYear($fecha);
         $prefix = "INS-{$year}-";
         $rows = $this->fetchAll(
             'SELECT folio FROM inspecciones WHERE folio LIKE ?',
-            ["{$prefix}%"]
+            [$prefix . '%']
         );
         $maxSeq = 0;
+        $pattern = '/^' . preg_quote($prefix, '/') . '(\d+)$/';
         foreach ($rows as $row) {
-            if (preg_match('/(\d+)$/', (string) $row['folio'], $m)) {
+            if (preg_match($pattern, (string) $row['folio'], $m)) {
                 $maxSeq = max($maxSeq, (int) $m[1]);
             }
         }
 
         return $prefix . str_pad((string) ($maxSeq + 1), 4, '0', STR_PAD_LEFT);
+    }
+
+    private function folioYear(?string $fecha): string
+    {
+        if ($fecha !== null && preg_match('/^(\d{4})-\d{2}-\d{2}$/', trim($fecha), $m)) {
+            return $m[1];
+        }
+
+        return date('Y');
     }
 
     public function folioExists(string $folio, ?int $excludeId = null): bool
@@ -276,9 +289,21 @@ final class InspeccionRepository extends BaseRepository
             $where .= ' AND i.fecha <= ?';
             $params[] = $filters['fecha_hasta'];
         }
+        if (!empty($filters['anio'])) {
+            $where .= ' AND YEAR(i.fecha) = ?';
+            $params[] = (int) $filters['anio'];
+        }
+        if (!empty($filters['search'])) {
+            $where .= ' AND (i.folio LIKE ? OR v.numero_economico LIKE ? OR CONCAT(u.nombre, " ", u.apellido_paterno) LIKE ? OR i.realizado_por LIKE ?)';
+            $term = '%' . $filters['search'] . '%';
+            array_push($params, $term, $term, $term, $term);
+        }
 
+        $from = 'FROM inspecciones i
+             JOIN vehiculos v ON v.id = i.vehiculo_id
+             JOIN users u ON u.id = i.responsable_id';
         $total = (int) ($this->fetchOne(
-            "SELECT COUNT(*) AS c FROM inspecciones i {$where}",
+            "SELECT COUNT(*) AS c {$from} {$where}",
             $params
         )['c'] ?? 0);
 
@@ -298,6 +323,16 @@ final class InspeccionRepository extends BaseRepository
         );
 
         return ['data' => $rows, 'total' => $total, 'page' => $page, 'per_page' => $perPage];
+    }
+
+    /** @return list<int> */
+    public function aniosDisponibles(): array
+    {
+        $rows = $this->fetchAll(
+            'SELECT DISTINCT YEAR(fecha) AS anio FROM inspecciones WHERE fecha IS NOT NULL ORDER BY anio DESC'
+        );
+
+        return listado_anios(array_column($rows, 'anio'));
     }
 
     public function countConsecutiveRegular(int $vehiculoId, string $itemCodigo, int $limit = 2): int

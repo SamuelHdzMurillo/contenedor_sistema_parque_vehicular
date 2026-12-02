@@ -15,6 +15,10 @@ $vehiculos = $vehiculos ?? [];
 <div class="card">
     <form class="filters-bar" method="get" action="<?= url('documentos') ?>">
         <div class="form-group">
+            <label class="form-label" for="q">Buscar</label>
+            <input type="search" id="q" name="q" class="form-control" placeholder="Vehículo, título, número o tipo…" value="<?= e((string) ($_GET['q'] ?? '')) ?>">
+        </div>
+        <div class="form-group">
             <label class="form-label" for="vehiculo_id">Vehículo</label>
             <select id="vehiculo_id" name="vehiculo_id" class="form-select">
                 <option value="">Todos los vehículos</option>
@@ -26,7 +30,7 @@ $vehiculos = $vehiculos ?? [];
             </select>
         </div>
         <button type="submit" class="btn btn-info">Filtrar</button>
-        <?php if (!empty($_GET['vehiculo_id'])): ?>
+        <?php if (($_GET['q'] ?? '') !== '' || !empty($_GET['vehiculo_id'])): ?>
         <a href="<?= url('documentos') ?>" class="btn btn-secondary">Limpiar</a>
         <?php endif; ?>
     </form>

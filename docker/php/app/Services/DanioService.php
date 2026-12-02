@@ -16,7 +16,7 @@ final class DanioService extends BaseRepository
     ) {
         parent::__construct();
     }
-    public function paginate(int $page = 1, ?string $estado = null): array
+    public function paginate(int $page = 1, ?string $estado = null, ?string $search = null, ?int $anio = null): array
     {
         $perPage = 15;
         $offset = ($page - 1) * $perPage;
@@ -26,16 +26,36 @@ final class DanioService extends BaseRepository
             $where .= ' AND d.estado = ?';
             $params[] = $estado;
         }
-        $total = (int) ($this->fetchOne("SELECT COUNT(*) AS c FROM danios d {$where}", $params)['c'] ?? 0);
+        if ($anio !== null) {
+            $where .= ' AND YEAR(d.created_at) = ?';
+            $params[] = $anio;
+        }
+        if ($search !== null && $search !== '') {
+            $where .= ' AND (v.numero_economico LIKE ? OR v.placas LIKE ? OR d.tipo_dano LIKE ? OR d.ubicacion LIKE ? OR d.descripcion LIKE ?)';
+            $term = '%' . $search . '%';
+            array_push($params, $term, $term, $term, $term, $term);
+        }
+        $from = 'FROM danios d JOIN vehiculos v ON v.id = d.vehiculo_id';
+        $total = (int) ($this->fetchOne("SELECT COUNT(*) AS c {$from} {$where}", $params)['c'] ?? 0);
         $params[] = $perPage;
         $params[] = $offset;
         $rows = $this->fetchAll(
             "SELECT d.*, v.numero_economico, v.placas
-             FROM danios d JOIN vehiculos v ON v.id = d.vehiculo_id
+             {$from}
              {$where} ORDER BY d.created_at DESC LIMIT ? OFFSET ?",
             $params
         );
-        return ['data' => $rows, 'total' => $total, 'page' => $page, 'per_page' => $perPage];
+        $anios = $this->fetchAll(
+            'SELECT DISTINCT YEAR(created_at) AS anio FROM danios WHERE created_at IS NOT NULL ORDER BY anio DESC'
+        );
+
+        return [
+            'data' => $rows,
+            'total' => $total,
+            'page' => $page,
+            'per_page' => $perPage,
+            'anios' => listado_anios(array_column($anios, 'anio')),
+        ];
     }
 
     public function find(int $id): ?array

@@ -97,9 +97,21 @@ final class CombustibleRepository extends BaseRepository
             $where .= ' AND c.fecha <= ?';
             $params[] = $filters['fecha_hasta'];
         }
+        if (!empty($filters['anio'])) {
+            $where .= ' AND YEAR(c.fecha) = ?';
+            $params[] = (int) $filters['anio'];
+        }
+        if (!empty($filters['search'])) {
+            $where .= ' AND (v.numero_economico LIKE ? OR c.folio_ticket LIKE ? OR tg.nombre LIKE ?)';
+            $term = '%' . $filters['search'] . '%';
+            array_push($params, $term, $term, $term);
+        }
 
+        $from = 'FROM combustible_cargas c
+             JOIN vehiculos v ON v.id = c.vehiculo_id
+             LEFT JOIN tipos_gasolina tg ON tg.id = c.tipo_gasolina_id';
         $total = (int) ($this->fetchOne(
-            "SELECT COUNT(*) AS c FROM combustible_cargas c {$where}",
+            "SELECT COUNT(*) AS c {$from} {$where}",
             $params
         )['c'] ?? 0);
 
@@ -118,6 +130,16 @@ final class CombustibleRepository extends BaseRepository
         );
 
         return ['data' => $rows, 'total' => $total, 'page' => $page, 'per_page' => $perPage];
+    }
+
+    /** @return list<int> */
+    public function aniosDisponibles(): array
+    {
+        $rows = $this->fetchAll(
+            'SELECT DISTINCT YEAR(fecha) AS anio FROM combustible_cargas WHERE fecha IS NOT NULL ORDER BY anio DESC'
+        );
+
+        return listado_anios(array_column($rows, 'anio'));
     }
 
     public function getAnteriorCarga(int $vehiculoId, int $beforeId): ?array

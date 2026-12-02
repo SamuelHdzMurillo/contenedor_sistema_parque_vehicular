@@ -283,14 +283,21 @@ final class ComisionRepository extends BaseRepository
             $where .= ' AND c.fecha <= ?';
             $params[] = $filters['fecha_hasta'];
         }
+        if (!empty($filters['anio'])) {
+            $where .= ' AND YEAR(c.fecha) = ?';
+            $params[] = (int) $filters['anio'];
+        }
         if (!empty($filters['search'])) {
-            $where .= ' AND (c.folio LIKE ? OR c.destino LIKE ? OR v.numero_economico LIKE ?)';
+            $where .= ' AND (c.folio LIKE ? OR c.destino LIKE ? OR v.numero_economico LIKE ? OR c.conductor_nombre LIKE ? OR cond.nombre LIKE ?)';
             $term = '%' . $filters['search'] . '%';
-            array_push($params, $term, $term, $term);
+            array_push($params, $term, $term, $term, $term, $term);
         }
 
+        $from = 'FROM comisiones c
+             JOIN vehiculos v ON v.id = c.vehiculo_id
+             LEFT JOIN conductores cond ON cond.id = c.conductor_id';
         $total = (int) ($this->fetchOne(
-            "SELECT COUNT(*) AS c FROM comisiones c JOIN vehiculos v ON v.id = c.vehiculo_id {$where}",
+            "SELECT COUNT(*) AS c {$from} {$where}",
             $params
         )['c'] ?? 0);
 
@@ -314,21 +321,45 @@ final class ComisionRepository extends BaseRepository
         return ['data' => $rows, 'total' => $total, 'page' => $page, 'per_page' => $perPage];
     }
 
-    public function generateFolio(): string
+    /** @return list<int> */
+    public function aniosDisponibles(): array
     {
-        $year = date('Y');
+        $rows = $this->fetchAll(
+            'SELECT DISTINCT YEAR(fecha) AS anio FROM comisiones WHERE fecha IS NOT NULL ORDER BY anio DESC'
+        );
+
+        return listado_anios(array_column($rows, 'anio'));
+    }
+
+    /**
+     * Folio COM-AAAA-0001. El consecutivo se reinicia en 0001 al cambiar de año.
+     */
+    public function generateFolio(?string $fecha = null): string
+    {
+        $year = $this->folioYear($fecha);
         $prefix = "COM-{$year}-";
         $rows = $this->fetchAll(
             'SELECT folio FROM comisiones WHERE folio LIKE ?',
-            ["{$prefix}%"]
+            [$prefix . '%']
         );
         $maxSeq = 0;
+        $pattern = '/^' . preg_quote($prefix, '/') . '(\d+)$/';
         foreach ($rows as $row) {
-            if (preg_match('/(\d+)$/', (string) $row['folio'], $m)) {
+            if (preg_match($pattern, (string) $row['folio'], $m)) {
                 $maxSeq = max($maxSeq, (int) $m[1]);
             }
         }
+
         return $prefix . str_pad((string) ($maxSeq + 1), 4, '0', STR_PAD_LEFT);
+    }
+
+    private function folioYear(?string $fecha): string
+    {
+        if ($fecha !== null && preg_match('/^(\d{4})-\d{2}-\d{2}$/', trim($fecha), $m)) {
+            return $m[1];
+        }
+
+        return date('Y');
     }
 
     public function folioExists(string $folio, ?int $excludeId = null): bool

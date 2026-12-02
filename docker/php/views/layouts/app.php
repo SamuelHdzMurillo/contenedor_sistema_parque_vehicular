@@ -38,7 +38,7 @@ $appBase = rtrim(parse_url(url(''), PHP_URL_PATH) ?: '', '/');
                         <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
                     </svg>
                 </span>
-                <input type="search" id="global-search" name="q" placeholder="Buscar vehículos, comisiones, usuarios… (Ctrl+K)"
+                <input type="search" id="global-search" name="q" placeholder="Buscar vehículos, comisiones, inspecciones… (Ctrl+K)"
                        value="<?= e($_GET['q'] ?? '') ?>" autocomplete="off">
             </form>
 

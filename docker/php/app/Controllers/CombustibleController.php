@@ -19,7 +19,12 @@ final class CombustibleController extends BaseController
     {
         $page = max(1, (int) $request->input('page', 1));
         $vehiculoId = $request->input('vehiculo_id');
-        $result = $this->combustible->paginate($page, $vehiculoId ? (int) $vehiculoId : null);
+        $result = $this->combustible->paginate(
+            $page,
+            (is_string($vehiculoId) && ctype_digit($vehiculoId)) ? (int) $vehiculoId : null,
+            filtro_texto($request->input('q')),
+            filtro_anio($request->input('anio'))
+        );
         $this->render('combustible.index', array_merge($result, $this->combustible->getFormData()));
     }
 

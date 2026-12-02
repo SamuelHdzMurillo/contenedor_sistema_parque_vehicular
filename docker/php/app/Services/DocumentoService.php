@@ -18,12 +18,12 @@ final class DocumentoService extends BaseRepository
         parent::__construct();
     }
 
-    public function paginate(int $page = 1, ?int $vehiculoId = null): array
+    public function paginate(int $page = 1, ?int $vehiculoId = null, ?string $search = null): array
     {
-        return $this->paginateGrouped($page, $vehiculoId);
+        return $this->paginateGrouped($page, $vehiculoId, $search);
     }
 
-    public function paginateGrouped(int $page = 1, ?int $vehiculoId = null): array
+    public function paginateGrouped(int $page = 1, ?int $vehiculoId = null, ?string $search = null): array
     {
         $perPage = 15;
         $offset = ($page - 1) * $perPage;
@@ -34,17 +34,22 @@ final class DocumentoService extends BaseRepository
             $where .= ' AND d.vehiculo_id = ?';
             $params[] = $vehiculoId;
         }
+        if ($search !== null && $search !== '') {
+            $where .= ' AND (v.numero_economico LIKE ? OR v.placas LIKE ? OR d.titulo LIKE ? OR d.numero_documento LIKE ? OR d.tipo LIKE ?)';
+            $term = '%' . $search . '%';
+            array_push($params, $term, $term, $term, $term, $term);
+        }
 
+        $from = 'FROM documentos d JOIN vehiculos v ON v.id = d.vehiculo_id';
         $total = (int) ($this->fetchOne(
-            "SELECT COUNT(DISTINCT d.vehiculo_id) AS c FROM documentos d {$where}",
+            "SELECT COUNT(DISTINCT d.vehiculo_id) AS c {$from} {$where}",
             $params
         )['c'] ?? 0);
 
         $vehicleParams = array_merge($params, [$perPage, $offset]);
         $vehiculos = $this->fetchAll(
             "SELECT v.id AS vehiculo_id, v.numero_economico, v.placas, v.marca, v.modelo
-             FROM vehiculos v
-             INNER JOIN documentos d ON d.vehiculo_id = v.id AND d.activo = 1
+             {$from}
              {$where}
              GROUP BY v.id, v.numero_economico, v.placas, v.marca, v.modelo
              ORDER BY v.numero_economico ASC

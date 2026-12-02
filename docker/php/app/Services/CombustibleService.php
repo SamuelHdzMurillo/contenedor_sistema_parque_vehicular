@@ -20,10 +20,17 @@ final class CombustibleService
     ) {
     }
 
-    public function paginate(int $page = 1, ?int $vehiculoId = null): array
+    public function paginate(int $page = 1, ?int $vehiculoId = null, ?string $search = null, ?int $anio = null): array
     {
-        $filters = array_filter(['vehiculo_id' => $vehiculoId]);
-        return $this->repo->paginate($page, 15, $filters);
+        $filters = array_filter([
+            'vehiculo_id' => $vehiculoId,
+            'search' => $search,
+            'anio' => $anio,
+        ], static fn (mixed $value): bool => $value !== null && $value !== '');
+        $result = $this->repo->paginate($page, 15, $filters);
+        $result['anios'] = $this->repo->aniosDisponibles();
+
+        return $result;
     }
 
     public function getFormData(?int $vehiculoId = null): array

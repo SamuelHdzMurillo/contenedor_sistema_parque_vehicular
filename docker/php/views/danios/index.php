@@ -10,6 +10,10 @@
 </div>
 <div class="card">
     <form class="filters-bar" method="get">
+        <?php App\Core\View::component('filtro-buscar-anio', [
+            'anios' => $anios ?? [],
+            'placeholder' => 'Vehículo, tipo, ubicación o descripción…',
+        ]); ?>
         <div class="form-group">
             <label class="form-label" for="estado">Estado</label>
             <select id="estado" name="estado" class="form-select">
@@ -20,6 +24,9 @@
             </select>
         </div>
         <button type="submit" class="btn btn-info">Filtrar</button>
+        <?php if (($_GET['q'] ?? '') !== '' || ($_GET['anio'] ?? '') !== '' || ($_GET['estado'] ?? '') !== ''): ?>
+        <a href="<?= url('danios') ?>" class="btn btn-secondary">Limpiar</a>
+        <?php endif; ?>
     </form>
     <div class="table-responsive">
         <table class="table">

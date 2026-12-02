@@ -25,10 +25,17 @@ final class ComisionService
     ) {
     }
 
-    public function paginate(int $page = 1, ?string $estado = null): array
+    public function paginate(int $page = 1, ?string $estado = null, ?string $search = null, ?int $anio = null): array
     {
-        $filters = array_filter(['estado' => $estado]);
-        return $this->repo->paginate($page, 15, $filters);
+        $filters = array_filter([
+            'estado' => $estado,
+            'search' => $search,
+            'anio' => $anio,
+        ], static fn (mixed $value): bool => $value !== null && $value !== '');
+        $result = $this->repo->paginate($page, 15, $filters);
+        $result['anios'] = $this->repo->aniosDisponibles();
+
+        return $result;
     }
 
     public function getFormData(): array
@@ -126,7 +133,9 @@ final class ComisionService
         $data = $this->coalesceCombustiblePost($data, 'combustible_salida', 100.0);
         $data['combustible_salida'] = $this->resolveCombustiblePercent($data, 'combustible_salida', 100.0);
         $data = $this->normalizeObservaciones($data);
-        $data['folio'] = $this->repo->generateFolio();
+        $data['folio'] = $this->repo->generateFolio(
+            isset($data['fecha']) ? (string) $data['fecha'] : null
+        );
         $data['estado'] = 'borrador';
         $id = $this->repo->create($data);
         $lucesSalida = $this->parseLuces($data, 'luces_salida');

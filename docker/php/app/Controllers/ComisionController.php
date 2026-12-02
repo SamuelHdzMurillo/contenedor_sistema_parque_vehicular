@@ -18,7 +18,12 @@ final class ComisionController extends BaseController
     {
         $page = max(1, (int) $request->input('page', 1));
         $estado = $request->input('estado');
-        $result = $this->comisiones->paginate($page, is_string($estado) ? $estado : null);
+        $result = $this->comisiones->paginate(
+            $page,
+            is_string($estado) ? $estado : null,
+            filtro_texto($request->input('q')),
+            filtro_anio($request->input('anio'))
+        );
         $this->render('comisiones.index', $result);
     }
 

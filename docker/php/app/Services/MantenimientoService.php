@@ -21,9 +21,17 @@ final class MantenimientoService
     ) {
     }
 
-    public function paginate(int $page = 1, ?string $estado = null): array
+    public function paginate(int $page = 1, ?string $estado = null, ?string $search = null, ?int $anio = null): array
     {
-        return $this->repo->paginate($page, 15, array_filter(['estado' => $estado]));
+        $filters = array_filter([
+            'estado' => $estado,
+            'search' => $search,
+            'anio' => $anio,
+        ], static fn (mixed $value): bool => $value !== null && $value !== '');
+        $result = $this->repo->paginate($page, 15, $filters);
+        $result['anios'] = $this->repo->aniosDisponibles();
+
+        return $result;
     }
 
     public function getFormData(): array
@@ -57,7 +65,9 @@ final class MantenimientoService
         if (($data['tipo'] ?? '') === 'preventivo') {
             $this->assertIntervalosValidos($servicios, $intervalos);
         }
-        $data['folio'] = $this->repo->generateFolio();
+        $data['folio'] = $this->repo->generateFolio(
+            isset($data['fecha']) ? (string) $data['fecha'] : null
+        );
         $data['created_by'] = $userId;
         $data['responsable_id'] = (int) ($data['responsable_id'] ?? $userId);
         $data['estado'] = !empty($data['es_historico']) ? 'finalizado' : ($data['estado'] ?? 'pendiente');

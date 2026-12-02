@@ -20,7 +20,11 @@ final class DocumentoController extends BaseController
     {
         $page = max(1, (int) $request->input('page', 1));
         $vehiculoId = $request->input('vehiculo_id');
-        $result = $this->documentos->paginate($page, $vehiculoId ? (int) $vehiculoId : null);
+        $result = $this->documentos->paginate(
+            $page,
+            (is_string($vehiculoId) && ctype_digit($vehiculoId)) ? (int) $vehiculoId : null,
+            filtro_texto($request->input('q'))
+        );
         $this->render('documentos.index', $result);
     }
 

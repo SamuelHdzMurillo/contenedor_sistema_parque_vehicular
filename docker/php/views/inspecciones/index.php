@@ -9,6 +9,16 @@
     <?php endif; ?>
 </div>
 <div class="card">
+    <form class="filters-bar" method="get">
+        <?php App\Core\View::component('filtro-buscar-anio', [
+            'anios' => $anios ?? [],
+            'placeholder' => 'Folio, vehículo o quien la realizó…',
+        ]); ?>
+        <button type="submit" class="btn btn-info">Filtrar</button>
+        <?php if (($_GET['q'] ?? '') !== '' || ($_GET['anio'] ?? '') !== ''): ?>
+        <a href="<?= url('inspecciones') ?>" class="btn btn-secondary">Limpiar</a>
+        <?php endif; ?>
+    </form>
     <div class="table-responsive">
         <table class="table">
             <thead><tr><th>Folio</th><th>Fecha inspección</th><th>Vehículo</th><th>Realizada por</th><th>Km</th><th>Combustible</th><th>Resultado</th><th></th></tr></thead>

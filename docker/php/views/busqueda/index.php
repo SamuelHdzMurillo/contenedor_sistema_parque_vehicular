@@ -2,10 +2,18 @@
 $pageTitle = 'Búsqueda global';
 $q = $q ?? '';
 $results = $results ?? [];
-$tipoLabels = ['vehiculo' => 'Vehículos', 'comision' => 'Comisiones', 'usuario' => 'Usuarios'];
+$tipoLabels = [
+    'vehiculo' => 'Vehículos',
+    'comision' => 'Comisiones',
+    'inspeccion' => 'Inspecciones',
+    'mantenimiento' => 'Mantenimiento',
+    'usuario' => 'Usuarios',
+];
 $tipoUrls = [
     'vehiculo' => static fn($id) => url('vehiculos/' . $id),
     'comision' => static fn($id) => url('comisiones/' . $id),
+    'inspeccion' => static fn($id) => url('inspecciones/' . $id),
+    'mantenimiento' => static fn($id) => url('mantenimiento/' . $id),
     'usuario' => static fn($id) => url('usuarios/' . $id . '/edit'),
 ];
 $grouped = [];
@@ -17,7 +25,7 @@ foreach ($results as $r) {
 <div class="page-header">
     <div>
         <h1 class="page-title">Búsqueda global</h1>
-        <p class="page-subtitle">Encuentre vehículos, comisiones y usuarios en todo el sistema</p>
+        <p class="page-subtitle">Encuentre vehículos, comisiones, inspecciones, mantenimientos y usuarios</p>
     </div>
 </div>
 

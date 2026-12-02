@@ -17,7 +17,11 @@ final class InspeccionController extends BaseController
     public function index(Request $request): never
     {
         $page = max(1, (int) $request->input('page', 1));
-        $result = $this->inspecciones->paginate($page);
+        $result = $this->inspecciones->paginate(
+            $page,
+            filtro_texto($request->input('q')),
+            filtro_anio($request->input('anio'))
+        );
         $this->render('inspecciones.index', $result);
     }
 

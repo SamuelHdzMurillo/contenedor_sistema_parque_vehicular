@@ -17,6 +17,10 @@ $vehiculos = $vehiculos ?? [];
 </div>
 <div class="card">
     <form class="filters-bar" method="get">
+        <?php App\Core\View::component('filtro-buscar-anio', [
+            'anios' => $anios ?? [],
+            'placeholder' => 'Vehículo, ticket o tipo de combustible…',
+        ]); ?>
         <div class="form-group">
             <label class="form-label" for="vehiculo_id">Vehículo</label>
             <select id="vehiculo_id" name="vehiculo_id" class="form-select">
@@ -27,6 +31,9 @@ $vehiculos = $vehiculos ?? [];
             </select>
         </div>
         <button type="submit" class="btn btn-info">Filtrar</button>
+        <?php if (($_GET['q'] ?? '') !== '' || ($_GET['anio'] ?? '') !== '' || ($_GET['vehiculo_id'] ?? '') !== ''): ?>
+        <a href="<?= url('combustible') ?>" class="btn btn-secondary">Limpiar</a>
+        <?php endif; ?>
     </form>
     <div class="table-responsive">
         <table class="table">

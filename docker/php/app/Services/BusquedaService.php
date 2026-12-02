@@ -31,6 +31,26 @@ final class BusquedaService extends BaseRepository
              FROM users WHERE deleted_at IS NULL AND (nombre LIKE ? OR email LIKE ?) LIMIT ?',
             [$like, $like, $limit]
         );
-        return array_merge($vehiculos, $comisiones, $usuarios);
+        $inspecciones = $this->fetchAll(
+            'SELECT i.id, COALESCE(NULLIF(i.folio, ""), CONCAT("INS-", i.id)) AS titulo,
+                    CONCAT(v.numero_economico, " — ", DATE_FORMAT(i.fecha, "%d/%m/%Y")) AS subtitulo, "inspeccion" AS tipo
+             FROM inspecciones i
+             JOIN vehiculos v ON v.id = i.vehiculo_id
+             LEFT JOIN users u ON u.id = i.responsable_id
+             WHERE i.folio LIKE ? OR v.numero_economico LIKE ? OR i.realizado_por LIKE ?
+                OR CONCAT(u.nombre, " ", u.apellido_paterno) LIKE ?
+             LIMIT ?',
+            [$like, $like, $like, $like, $limit]
+        );
+        $mantenimientos = $this->fetchAll(
+            'SELECT m.id, m.folio AS titulo,
+                    CONCAT(v.numero_economico, " — ", COALESCE(m.servicio, m.tipo)) AS subtitulo, "mantenimiento" AS tipo
+             FROM mantenimientos m
+             JOIN vehiculos v ON v.id = m.vehiculo_id
+             WHERE m.folio LIKE ? OR v.numero_economico LIKE ? OR m.servicio LIKE ? OR m.descripcion LIKE ?
+             LIMIT ?',
+            [$like, $like, $like, $like, $limit]
+        );
+        return array_merge($vehiculos, $comisiones, $inspecciones, $mantenimientos, $usuarios);
     }
 }

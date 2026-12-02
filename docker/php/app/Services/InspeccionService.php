@@ -22,9 +22,16 @@ final class InspeccionService
     ) {
     }
 
-    public function paginate(int $page = 1): array
+    public function paginate(int $page = 1, ?string $search = null, ?int $anio = null): array
     {
-        return $this->repo->paginate($page);
+        $filters = array_filter([
+            'search' => $search,
+            'anio' => $anio,
+        ], static fn (mixed $value): bool => $value !== null && $value !== '');
+        $result = $this->repo->paginate($page, 15, $filters);
+        $result['anios'] = $this->repo->aniosDisponibles();
+
+        return $result;
     }
 
     public function getFormData(): array
@@ -142,7 +149,9 @@ final class InspeccionService
         $data['responsable_id'] = $this->resolveResponsableId($data, $userId);
         $data['firma_digital'] = null;
         $data['resultado_general'] = $this->calcularResultadoGeneral($items);
-        $data['folio'] = $this->repo->generateFolio();
+        $data['folio'] = $this->repo->generateFolio(
+            isset($data['fecha']) ? (string) $data['fecha'] : null
+        );
         $data['nivel_combustible'] = $this->parseNivelCombustible($data);
         $id = $this->repo->createWithItems($data, $items, $lucesTablero);
         if (empty($data['es_historico'])) {

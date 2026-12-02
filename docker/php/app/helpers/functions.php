@@ -2038,3 +2038,51 @@ function auditoria_resumen_cambio(string $modulo, ?array $before, ?array $after,
     }
     return $base . ': ' . implode(' · ', $cambios);
 }
+
+function filtro_texto(mixed $value, int $max = 80): ?string
+{
+    if (!is_string($value)) {
+        return null;
+    }
+
+    $value = trim($value);
+    if ($value === '') {
+        return null;
+    }
+
+    return mb_substr($value, 0, $max);
+}
+
+function filtro_anio(mixed $value): ?int
+{
+    if (!is_string($value) && !is_int($value)) {
+        return null;
+    }
+
+    $value = trim((string) $value);
+    if (!preg_match('/^\d{4}$/', $value)) {
+        return null;
+    }
+
+    $year = (int) $value;
+
+    return ($year >= 1990 && $year <= 2100) ? $year : null;
+}
+
+/** @param list<mixed> $years */
+function listado_anios(array $years): array
+{
+    $normalizados = [];
+    foreach ($years as $year) {
+        $anio = filtro_anio(is_scalar($year) ? (string) $year : null);
+        if ($anio !== null) {
+            $normalizados[$anio] = $anio;
+        }
+    }
+
+    $actual = (int) date('Y');
+    $normalizados[$actual] = $actual;
+    rsort($normalizados);
+
+    return array_values($normalizados);
+}

@@ -311,9 +311,21 @@ final class MantenimientoRepository extends BaseRepository
             $where .= ' AND m.proveedor_id = ?';
             $params[] = (int) $filters['proveedor_id'];
         }
+        if (!empty($filters['anio'])) {
+            $where .= ' AND YEAR(m.fecha) = ?';
+            $params[] = (int) $filters['anio'];
+        }
+        if (!empty($filters['search'])) {
+            $where .= ' AND (m.folio LIKE ? OR v.numero_economico LIKE ? OR m.servicio LIKE ? OR p.razon_social LIKE ?)';
+            $term = '%' . $filters['search'] . '%';
+            array_push($params, $term, $term, $term, $term);
+        }
 
+        $from = 'FROM mantenimientos m
+             JOIN vehiculos v ON v.id = m.vehiculo_id
+             LEFT JOIN proveedores p ON p.id = m.proveedor_id';
         $total = (int) ($this->fetchOne(
-            "SELECT COUNT(*) AS c FROM mantenimientos m {$where}",
+            "SELECT COUNT(*) AS c {$from} {$where}",
             $params
         )['c'] ?? 0);
 
@@ -342,22 +354,45 @@ final class MantenimientoRepository extends BaseRepository
         return ['data' => $rows, 'total' => $total, 'page' => $page, 'per_page' => $perPage];
     }
 
-    public function generateFolio(): string
+    /** @return list<int> */
+    public function aniosDisponibles(): array
     {
-        $year = date('Y');
+        $rows = $this->fetchAll(
+            'SELECT DISTINCT YEAR(fecha) AS anio FROM mantenimientos WHERE fecha IS NOT NULL ORDER BY anio DESC'
+        );
+
+        return listado_anios(array_column($rows, 'anio'));
+    }
+
+    /**
+     * Folio MNT-AAAA-001. El consecutivo se reinicia en 001 al cambiar de año.
+     */
+    public function generateFolio(?string $fecha = null): string
+    {
+        $year = $this->folioYear($fecha);
         $prefix = "MNT-{$year}-";
         $rows = $this->fetchAll(
             'SELECT folio FROM mantenimientos WHERE folio LIKE ?',
-            ["{$prefix}%"]
+            [$prefix . '%']
         );
         $maxSeq = 0;
+        $pattern = '/^' . preg_quote($prefix, '/') . '(\d+)$/';
         foreach ($rows as $row) {
-            if (preg_match('/(\d+)$/', (string) $row['folio'], $m)) {
+            if (preg_match($pattern, (string) $row['folio'], $m)) {
                 $maxSeq = max($maxSeq, (int) $m[1]);
             }
         }
 
         return $prefix . str_pad((string) ($maxSeq + 1), 3, '0', STR_PAD_LEFT);
+    }
+
+    private function folioYear(?string $fecha): string
+    {
+        if ($fecha !== null && preg_match('/^(\d{4})-\d{2}-\d{2}$/', trim($fecha), $m)) {
+            return $m[1];
+        }
+
+        return date('Y');
     }
 
     public function authorize(int $id, int $autorizadoPor): bool
