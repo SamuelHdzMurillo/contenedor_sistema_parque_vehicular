@@ -304,6 +304,7 @@ final class ComisionRepository extends BaseRepository
         $queryParams = array_merge($params, [$perPage, $offset]);
         $rows = $this->fetchAll(
             "SELECT c.id, c.folio, c.fecha, c.destino, c.estado, c.km_recorridos, c.rendimiento,
+                    c.doc_salida_ruta, c.doc_regreso_ruta,
                     v.numero_economico,
                     COALESCE(NULLIF(TRIM(c.conductor_nombre), ''), cond.nombre) AS conductor_nombre,
                     CONCAT(a.nombre, IF(p.clave IS NOT NULL, CONCAT(' - ', p.clave), '')) AS area_nombre

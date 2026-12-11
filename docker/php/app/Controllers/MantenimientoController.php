@@ -62,6 +62,14 @@ final class MantenimientoController extends BaseController
         }
     }
 
+    public function cargarDocumento(Request $request, string $id): never
+    {
+        $this->validateCsrf($request);
+        $error = $this->mantenimientos->cargarDocumento((int) $id, $request->file('archivo'));
+        flash($error ? 'error' : 'success', $error ?? 'Documento firmado guardado correctamente.');
+        $this->redirect('mantenimiento/' . $id . '#documento');
+    }
+
     public function show(Request $request, string $id): never
     {
         $mantenimiento = $this->mantenimientos->find((int) $id);

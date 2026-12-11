@@ -309,7 +309,7 @@ final class InspeccionRepository extends BaseRepository
 
         $queryParams = array_merge($params, [$perPage, $offset]);
         $rows = $this->fetchAll(
-            "SELECT i.id, i.folio, i.fecha, i.kilometraje, i.nivel_combustible, i.resultado_general,
+            "SELECT i.id, i.folio, i.fecha, i.kilometraje, i.nivel_combustible, i.resultado_general, i.documento_ruta,
                     v.numero_economico,
                     CONCAT(u.nombre, ' ', u.apellido_paterno) AS responsable_nombre,
                     (SELECT COUNT(*) FROM inspeccion_items ii WHERE ii.inspeccion_id = i.id AND ii.calificacion = 'malo') AS items_malo

@@ -30,10 +30,10 @@
     </form>
     <div class="table-responsive">
         <table class="table">
-            <thead><tr><th>Folio</th><th>Vehículo</th><th>Servicio</th><th>Tipo</th><th>Fecha</th><th>Proveedor</th><th>Costo</th><th>Estado</th><th></th></tr></thead>
+            <thead><tr><th>Folio</th><th>Vehículo</th><th>Servicio</th><th>Tipo</th><th>Fecha</th><th>Proveedor</th><th>Costo</th><th>Estado</th><th>Firmado</th><th></th></tr></thead>
             <tbody>
                 <?php if (empty($data)): ?>
-                <tr><td colspan="9" class="text-center text-muted">Sin registros</td></tr>
+                <tr><td colspan="10" class="text-center text-muted">Sin registros</td></tr>
                 <?php else: foreach ($data as $m): ?>
                 <tr>
                     <td><strong><?= e($m['folio']) ?></strong></td>
@@ -44,6 +44,9 @@
                     <td><?= e($m['proveedor_nombre'] ?? $m['razon_social'] ?? '—') ?></td>
                     <td><?= format_money($m['costo'] ?? 0) ?></td>
                     <td><span class="badge badge-secondary"><?= e(str_replace('_', ' ', $m['estado'])) ?></span></td>
+                    <td><?php App\Core\View::component('doc-firmado-estado', ['items' => [
+                        ['label' => 'Mantenimiento', 'cargado' => !empty($m['documento_ruta'])],
+                    ]]); ?></td>
                     <td class="table-actions">
                         <a href="<?= url('mantenimiento/' . $m['id']) ?>" class="btn btn-sm btn-info">Ver</a>
                         <?php if (can('mantenimiento.update')): ?>

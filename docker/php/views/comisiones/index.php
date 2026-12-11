@@ -38,12 +38,12 @@ $data = $data ?? [];
             <thead>
                 <tr>
                     <th>Folio</th><th>Fecha</th><th>Vehículo</th><th>Destino</th>
-                    <th>Conductor</th><th>Km recorridos</th><th>Estado</th><th></th>
+                    <th>Conductor</th><th>Km recorridos</th><th>Estado</th><th>Firmado</th><th></th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($data)): ?>
-                <tr><td colspan="8" class="text-center text-muted">No hay comisiones</td></tr>
+                <tr><td colspan="9" class="text-center text-muted">No hay comisiones</td></tr>
                 <?php else: foreach ($data as $c): ?>
                 <tr>
                     <td><strong><?= e($c['folio']) ?></strong></td>
@@ -53,6 +53,10 @@ $data = $data ?? [];
                     <td><?= e($c['conductor_nombre'] ?? '—') ?></td>
                     <td><?= $c['km_recorridos'] !== null ? number_format((int) $c['km_recorridos']) : '—' ?></td>
                     <td><span class="badge badge-secondary"><?= e($comEstados[$c['estado']] ?? $c['estado']) ?></span></td>
+                    <td><?php App\Core\View::component('doc-firmado-estado', ['items' => [
+                        ['label' => 'Salida', 'cargado' => !empty($c['doc_salida_ruta'])],
+                        ['label' => 'Regreso', 'cargado' => !empty($c['doc_regreso_ruta'])],
+                    ]]); ?></td>
                     <td class="table-actions">
                         <a href="<?= url('comisiones/' . $c['id']) ?>" class="btn btn-sm btn-info">Ver</a>
                         <?php if (can('comisiones.update')): ?>

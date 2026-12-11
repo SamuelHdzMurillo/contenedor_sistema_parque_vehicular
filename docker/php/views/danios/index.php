@@ -30,10 +30,10 @@
     </form>
     <div class="table-responsive">
         <table class="table">
-            <thead><tr><th>Fecha</th><th>Vehículo</th><th>Tipo</th><th>Ubicación</th><th>Estado</th><th></th></tr></thead>
+            <thead><tr><th>Fecha</th><th>Vehículo</th><th>Tipo</th><th>Ubicación</th><th>Estado</th><th>Firmado</th><th></th></tr></thead>
             <tbody>
                 <?php if (empty($data)): ?>
-                <tr><td colspan="6" class="text-center text-muted">Sin registros</td></tr>
+                <tr><td colspan="7" class="text-center text-muted">Sin registros</td></tr>
                 <?php else: foreach ($data as $d): ?>
                 <tr>
                     <td><?= format_datetime($d['created_at']) ?></td>
@@ -41,6 +41,9 @@
                     <td><?= e($d['tipo_dano']) ?></td>
                     <td><?= e($d['ubicacion']) ?></td>
                     <td><span class="badge badge-warning"><?= e(str_replace('_', ' ', $d['estado'])) ?></span></td>
+                    <td><?php App\Core\View::component('doc-firmado-estado', ['items' => [
+                        ['label' => 'Daño', 'cargado' => !empty($d['documento_ruta'])],
+                    ]]); ?></td>
                     <td class="table-actions">
                         <a href="<?= url('danios/' . $d['id']) ?>" class="btn btn-sm btn-info">Ver</a>
                         <?php if (can('danios.update')): ?>

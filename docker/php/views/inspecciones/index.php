@@ -21,10 +21,10 @@
     </form>
     <div class="table-responsive">
         <table class="table">
-            <thead><tr><th>Folio</th><th>Fecha inspección</th><th>Vehículo</th><th>Realizada por</th><th>Km</th><th>Combustible</th><th>Resultado</th><th></th></tr></thead>
+            <thead><tr><th>Folio</th><th>Fecha inspección</th><th>Vehículo</th><th>Realizada por</th><th>Km</th><th>Combustible</th><th>Resultado</th><th>Firmado</th><th></th></tr></thead>
             <tbody>
                 <?php if (empty($data)): ?>
-                <tr><td colspan="8" class="text-center text-muted">Sin inspecciones</td></tr>
+                <tr><td colspan="9" class="text-center text-muted">Sin inspecciones</td></tr>
                 <?php else: foreach ($data as $i): ?>
                 <tr>
                     <td><strong><?= e(inspeccion_folio($i)) ?></strong></td>
@@ -34,6 +34,9 @@
                     <td><?= number_format((int) ($i['kilometraje'] ?? 0)) ?></td>
                     <td><?= e(combustible_fraccion_etiqueta($i['nivel_combustible'] ?? null)) ?></td>
                     <td><span class="badge <?= ($i['resultado_general'] ?? '') === 'aprobada' ? 'badge-success' : (($i['resultado_general'] ?? '') === 'rechazada' ? 'badge-danger' : 'badge-warning') ?>"><?= e(ucfirst($i['resultado_general'] ?? '')) ?></span></td>
+                    <td><?php App\Core\View::component('doc-firmado-estado', ['items' => [
+                        ['label' => 'Inspección', 'cargado' => !empty($i['documento_ruta'])],
+                    ]]); ?></td>
                     <td class="table-actions">
                         <a href="<?= url('inspecciones/' . $i['id']) ?>" class="btn btn-sm btn-info">Ver</a>
                         <?php if (can('inspecciones.update')): ?>

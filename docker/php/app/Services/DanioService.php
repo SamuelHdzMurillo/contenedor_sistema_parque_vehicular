@@ -236,6 +236,38 @@ final class DanioService extends BaseRepository
         return null;
     }
 
+    public function cargarDocumento(int $id, ?array $file): ?string
+    {
+        $danio = $this->fetchOne('SELECT * FROM danios WHERE id = ?', [$id]);
+        if ($danio === null) {
+            return 'Registro de daño no encontrado.';
+        }
+        if ($file === null) {
+            return 'Debe seleccionar el PDF firmado.';
+        }
+
+        try {
+            $ruta = FileUploader::uploadDocument($file, 'danios/documentos');
+            if ($ruta === null) {
+                return 'No se pudo guardar el documento.';
+            }
+
+            $anterior = trim((string) ($danio['documento_ruta'] ?? ''));
+            $this->execute('UPDATE danios SET documento_ruta = ? WHERE id = ?', [$ruta, $id]);
+            if ($anterior !== '' && $anterior !== $ruta) {
+                $path = storage_path('uploads/' . ltrim($anterior, '/'));
+                if (is_file($path)) {
+                    @unlink($path);
+                }
+            }
+
+            AuditService::log('UPDATE', 'danios', $id, null, ['documento_ruta' => $ruta]);
+            return null;
+        } catch (\Throwable $e) {
+            return user_facing_error($e, 'No se pudo guardar el documento firmado.');
+        }
+    }
+
     public function eliminar(int $id): ?string
     {
         $danio = $this->fetchOne('SELECT * FROM danios WHERE id = ?', [$id]);
@@ -249,6 +281,13 @@ final class DanioService extends BaseRepository
                 $path = storage_path('uploads/' . ltrim((string) $foto['ruta'], '/'));
                 if (is_file($path)) {
                     unlink($path);
+                }
+            }
+            $documento = trim((string) ($danio['documento_ruta'] ?? ''));
+            if ($documento !== '') {
+                $docPath = storage_path('uploads/' . ltrim($documento, '/'));
+                if (is_file($docPath)) {
+                    unlink($docPath);
                 }
             }
             $this->execute('DELETE FROM danio_fotos WHERE danio_id = ?', [$id]);

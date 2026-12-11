@@ -37,10 +37,10 @@ $vehiculos = $vehiculos ?? [];
     </form>
     <div class="table-responsive">
         <table class="table">
-            <thead><tr><th>Fecha</th><th>Vehículo</th><th>Tipo</th><th>Litros</th><th>Importe</th><th>Km</th><th>Rendimiento</th><th>Costo/km</th><th>Ticket</th><th></th></tr></thead>
+            <thead><tr><th>Fecha</th><th>Vehículo</th><th>Tipo</th><th>Litros</th><th>Importe</th><th>Km</th><th>Rendimiento</th><th>Costo/km</th><th>Ticket</th><th>Firmado</th><th></th></tr></thead>
             <tbody>
                 <?php if (empty($data)): ?>
-                <tr><td colspan="10" class="text-center text-muted">Sin cargas registradas</td></tr>
+                <tr><td colspan="11" class="text-center text-muted">Sin cargas registradas</td></tr>
                 <?php else: foreach ($data as $c): ?>
                 <tr>
                     <td><?= format_date($c['fecha']) ?></td>
@@ -60,6 +60,9 @@ $vehiculos = $vehiculos ?? [];
                         —
                         <?php endif; ?>
                     </td>
+                    <td><?php App\Core\View::component('doc-firmado-estado', ['items' => [
+                        ['label' => 'Combustible', 'cargado' => !empty($c['documento_ruta'])],
+                    ]]); ?></td>
                     <td class="table-actions">
                         <?php if (can('combustible.update')): ?>
                         <a href="<?= url('combustible/' . $c['id'] . '/edit') ?>" class="btn btn-sm btn-secondary">Editar</a>

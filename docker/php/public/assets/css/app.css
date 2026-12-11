@@ -3335,6 +3335,13 @@ a.tab-btn {
     border-radius: 50%;
 }
 
+.doc-firmado-estado {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+    max-width: 220px;
+}
+
 .danio-fotos-preview {
     display: flex;
     flex-wrap: wrap;

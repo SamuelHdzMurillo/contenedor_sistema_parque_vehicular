@@ -21,6 +21,16 @@ $estados = ['reportado','en_evaluacion','en_reparacion','reparado','cerrado_sin_
     </div>
 </div>
 
+<?php App\Core\View::component('documento-firmado', [
+    'titulo' => 'Documento firmado',
+    'descripcion' => 'Imprima el reporte de daño, fírmelo y guarde aquí el PDF como evidencia.',
+    'cargado' => !empty($d['documento_ruta']),
+    'formato_url' => url('formatos/danio/' . (int) ($d['id'] ?? 0)),
+    'archivo_url' => !empty($d['documento_ruta']) ? url('storage/uploads/' . ltrim((string) $d['documento_ruta'], '/')) : '',
+    'action' => url('danios/' . (int) ($d['id'] ?? 0) . '/documento'),
+    'puede_subir' => can('danios.update'),
+]); ?>
+
 <div class="card mb-2">
     <div class="card-body">
         <div class="meta-grid">

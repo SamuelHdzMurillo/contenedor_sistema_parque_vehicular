@@ -6,6 +6,14 @@ namespace App\Repositories;
 
 final class CombustibleRepository extends BaseRepository
 {
+    public function updateDocumento(int $id, string $ruta): bool
+    {
+        return $this->execute(
+            'UPDATE combustible_cargas SET documento_ruta = ? WHERE id = ?',
+            [$ruta, $id]
+        );
+    }
+
     public function findById(int $id): ?array
     {
         return $this->fetchOne(
@@ -117,7 +125,7 @@ final class CombustibleRepository extends BaseRepository
 
         $queryParams = array_merge($params, [$perPage, $offset]);
         $rows = $this->fetchAll(
-            "SELECT c.id, c.fecha, c.litros, c.importe, c.kilometraje, c.rendimiento, c.costo_por_km,
+            "SELECT c.id, c.fecha, c.litros, c.importe, c.kilometraje, c.rendimiento, c.costo_por_km, c.documento_ruta,
                     c.folio_ticket, c.factura_ruta,
                     v.numero_economico, tg.nombre AS tipo_gasolina_nombre
              FROM combustible_cargas c

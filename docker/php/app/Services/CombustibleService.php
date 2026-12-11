@@ -207,6 +207,38 @@ final class CombustibleService
         }
     }
 
+    public function cargarDocumento(int $id, ?array $file): ?string
+    {
+        $carga = $this->repo->findById($id);
+        if ($carga === null) {
+            return 'Carga de combustible no encontrada.';
+        }
+        if ($file === null) {
+            return 'Debe seleccionar el PDF firmado.';
+        }
+
+        try {
+            $ruta = FileUploader::uploadDocument($file, 'combustible/documentos');
+            if ($ruta === null) {
+                return 'No se pudo guardar el documento.';
+            }
+
+            $anterior = trim((string) ($carga['documento_ruta'] ?? ''));
+            if (!$this->repo->updateDocumento($id, $ruta)) {
+                $this->eliminarArchivoTicket($ruta);
+                return 'No se pudo registrar el documento de la carga.';
+            }
+            if ($anterior !== '' && $anterior !== $ruta) {
+                $this->eliminarArchivoTicket($anterior);
+            }
+
+            AuditService::log('UPDATE', 'combustible_cargas', $id, null, ['documento_ruta' => $ruta]);
+            return null;
+        } catch (\Throwable $e) {
+            return user_facing_error($e, 'No se pudo guardar el documento firmado.');
+        }
+    }
+
     public function eliminar(int $id): ?string
     {
         $carga = $this->repo->findById($id);
@@ -220,6 +252,7 @@ final class CombustibleService
             $esUltima = $ultima !== null && (int) $ultima['id'] === $id;
 
             $this->eliminarArchivoTicket((string) ($carga['factura_ruta'] ?? ''));
+            $this->eliminarArchivoTicket((string) ($carga['documento_ruta'] ?? ''));
 
             if (!$this->repo->delete($id)) {
                 throw new \RuntimeException('No se pudo eliminar la carga.');

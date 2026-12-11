@@ -59,6 +59,14 @@ final class CombustibleController extends BaseController
         }
     }
 
+    public function cargarDocumento(Request $request, string $id): never
+    {
+        $this->validateCsrf($request);
+        $error = $this->combustible->cargarDocumento((int) $id, $request->file('archivo'));
+        flash($error ? 'error' : 'success', $error ?? 'Documento firmado guardado correctamente.');
+        $this->redirect('combustible/' . $id . '/edit#documento');
+    }
+
     public function edit(Request $request, string $id): never
     {
         $data = $this->combustible->getFormDataForEdit((int) $id);

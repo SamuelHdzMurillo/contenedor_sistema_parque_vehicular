@@ -211,6 +211,38 @@ final class MantenimientoService
         }
     }
 
+    public function cargarDocumento(int $id, ?array $file): ?string
+    {
+        $mant = $this->repo->findById($id);
+        if ($mant === null) {
+            return 'Mantenimiento no encontrado.';
+        }
+        if ($file === null) {
+            return 'Debe seleccionar el PDF firmado.';
+        }
+
+        try {
+            $ruta = FileUploader::uploadDocument($file, 'mantenimientos/documentos');
+            if ($ruta === null) {
+                return 'No se pudo guardar el documento.';
+            }
+
+            $anterior = trim((string) ($mant['documento_ruta'] ?? ''));
+            if (!$this->repo->updateDocumento($id, $ruta)) {
+                $this->borrarArchivoDocumento($ruta);
+                return 'No se pudo registrar el documento en el mantenimiento.';
+            }
+            if ($anterior !== '' && $anterior !== $ruta) {
+                $this->borrarArchivoDocumento($anterior);
+            }
+
+            AuditService::log('UPDATE', 'mantenimientos', $id, null, ['documento_ruta' => $ruta]);
+            return null;
+        } catch (\Throwable $e) {
+            return user_facing_error($e, 'No se pudo guardar el documento firmado.');
+        }
+    }
+
     public function eliminar(int $id): ?string
     {
         try {
@@ -276,7 +308,7 @@ final class MantenimientoService
     /** @param array<string, mixed> $mant */
     private function eliminarArchivosMantenimiento(array $mant): void
     {
-        foreach (['factura_ruta', 'xml_ruta', 'pdf_ruta'] as $campo) {
+        foreach (['factura_ruta', 'xml_ruta', 'pdf_ruta', 'documento_ruta'] as $campo) {
             $ruta = trim((string) ($mant[$campo] ?? ''));
             if ($ruta === '') {
                 continue;
@@ -417,6 +449,18 @@ final class MantenimientoService
                     . mantenimiento_servicio_label($servicio) . '».'
                 );
             }
+        }
+    }
+
+    private function borrarArchivoDocumento(string $ruta): void
+    {
+        $ruta = trim($ruta);
+        if ($ruta === '') {
+            return;
+        }
+        $path = storage_path('uploads/' . ltrim($ruta, '/'));
+        if (is_file($path)) {
+            @unlink($path);
         }
     }
 }

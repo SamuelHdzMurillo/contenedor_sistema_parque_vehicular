@@ -6,6 +6,14 @@ namespace App\Repositories;
 
 final class MantenimientoRepository extends BaseRepository
 {
+    public function updateDocumento(int $id, string $ruta): bool
+    {
+        return $this->execute(
+            'UPDATE mantenimientos SET documento_ruta = ? WHERE id = ?',
+            [$ruta, $id]
+        );
+    }
+
     public function findById(int $id): ?array
     {
         $row = $this->fetchOne(
@@ -331,7 +339,7 @@ final class MantenimientoRepository extends BaseRepository
 
         $queryParams = array_merge($params, [$perPage, $offset]);
         $rows = $this->fetchAll(
-            "SELECT m.id, m.folio, m.tipo, m.servicio, m.fecha, m.costo, m.estado, v.numero_economico, p.razon_social AS proveedor
+            "SELECT m.id, m.folio, m.tipo, m.servicio, m.fecha, m.costo, m.estado, m.documento_ruta, v.numero_economico, p.razon_social AS proveedor
              FROM mantenimientos m
              JOIN vehiculos v ON v.id = m.vehiculo_id
              LEFT JOIN proveedores p ON p.id = m.proveedor_id

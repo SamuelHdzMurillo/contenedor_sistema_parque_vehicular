@@ -107,6 +107,16 @@ $ticketUrl = !empty($c['factura_ruta'])
     </form>
 </div>
 
+<?php App\Core\View::component('documento-firmado', [
+    'titulo' => 'Documento firmado',
+    'descripcion' => 'Imprima el formato de la carga, fírmelo y guarde aquí el PDF como evidencia.',
+    'cargado' => !empty($c['documento_ruta']),
+    'formato_url' => url('formatos/combustible/' . (int) ($c['id'] ?? 0)),
+    'archivo_url' => !empty($c['documento_ruta']) ? url('storage/uploads/' . ltrim((string) $c['documento_ruta'], '/')) : '',
+    'action' => url('combustible/' . (int) ($c['id'] ?? 0) . '/documento'),
+    'puede_subir' => can('combustible.update'),
+]); ?>
+
 <?php if (can('proveedores.create')): ?>
 <?php App\Core\View::component('modal-proveedor-quick', ['tipo' => 'combustible', 'contexto' => 'combustible']); ?>
 <?php endif; ?>

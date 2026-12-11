@@ -16,13 +16,33 @@ final class PdfMergeService
         if ($files === []) {
             throw new \InvalidArgumentException('No hay archivos PDF para combinar.');
         }
+        foreach ($files as $file) {
+            if (!is_file($file)) {
+                throw new \InvalidArgumentException('Archivo no encontrado: ' . $file);
+            }
+        }
 
-        $pdf = $this->buildMergedPdf($files);
         $dir = dirname($outputPath);
         if (!is_dir($dir)) {
             mkdir($dir, 0755, true);
         }
-        $pdf->Output('F', $outputPath);
+
+        if ($this->qpdfAvailable()) {
+            $this->mergeWithQpdf($files, $outputPath);
+            return;
+        }
+
+        try {
+            $pdf = $this->buildMergedPdf($files);
+            $pdf->Output('F', $outputPath);
+        } catch (\Throwable $e) {
+            if (str_contains($e->getMessage(), 'compression technique which is not supported')) {
+                throw new \RuntimeException(
+                    'Esos PDF usan una compresión que no se puede unir en este servidor. Vuelva a guardarlos como PDF estándar e intente de nuevo.'
+                );
+            }
+            throw $e;
+        }
     }
 
     /**
@@ -62,5 +82,27 @@ final class PdfMergeService
         }
 
         return $pdf;
+    }
+
+    private function qpdfAvailable(): bool
+    {
+        $output = [];
+        $code = 1;
+        exec('command -v qpdf 2>/dev/null', $output, $code);
+
+        return $code === 0 && ($output[0] ?? '') !== '';
+    }
+
+    /** @param list<string> $files */
+    private function mergeWithQpdf(array $files, string $outputPath): void
+    {
+        $pages = implode(' ', array_map(static fn (string $file): string => escapeshellarg($file), $files));
+        $cmd = 'qpdf --empty --pages ' . $pages . ' -- ' . escapeshellarg($outputPath) . ' 2>&1';
+        $output = [];
+        $code = 1;
+        exec($cmd, $output, $code);
+        if (!in_array($code, [0, 3], true) || !is_file($outputPath)) {
+            throw new \RuntimeException('No se pudo unir los PDF.');
+        }
     }
 }

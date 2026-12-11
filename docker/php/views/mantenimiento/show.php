@@ -38,6 +38,16 @@ $m = $mantenimiento ?? [];
     </div>
 </div>
 
+<?php App\Core\View::component('documento-firmado', [
+    'titulo' => 'Documento firmado',
+    'descripcion' => 'Imprima el formato de mantenimiento, fírmelo y guarde aquí el PDF como evidencia.',
+    'cargado' => !empty($m['documento_ruta']),
+    'formato_url' => url('formatos/mantenimiento/' . (int) ($m['id'] ?? 0)),
+    'archivo_url' => !empty($m['documento_ruta']) ? url('storage/uploads/' . ltrim((string) $m['documento_ruta'], '/')) : '',
+    'action' => url('mantenimiento/' . (int) ($m['id'] ?? 0) . '/documento'),
+    'puede_subir' => can('mantenimiento.update'),
+]); ?>
+
 <div class="card mb-2">
     <div class="card-body">
         <div class="meta-grid">

@@ -102,6 +102,7 @@ $router->get('danios/{id}', [DanioController::class, 'show'], $perm('danios.read
 $router->get('danios/{id}/edit', [DanioController::class, 'edit'], $perm('danios.update'));
 $router->post('danios/{id}', [DanioController::class, 'update'], $perm('danios.update'));
 $router->post('danios/{id}/estado', [DanioController::class, 'updateEstado'], $perm('danios.update'));
+$router->post('danios/{id}/documento', [DanioController::class, 'cargarDocumento'], $perm('danios.update'));
 $router->post('danios/{id}/fotos', [DanioController::class, 'uploadFotos'], $perm('danios.update'));
 $router->post('danios/{id}/fotos/{fotoId}/delete', [DanioController::class, 'deleteFoto'], $perm('danios.update'));
 $router->post('danios/{id}/eliminar', [DanioController::class, 'eliminar'], $perm('danios.update'));
@@ -116,6 +117,7 @@ $router->get('mantenimiento/{id}/edit', [MantenimientoController::class, 'edit']
 $router->post('mantenimiento/{id}', [MantenimientoController::class, 'update'], $perm('mantenimiento.update'));
 $router->post('mantenimiento/{id}/autorizar', [MantenimientoController::class, 'autorizar'], $perm('mantenimiento.authorize'));
 $router->post('mantenimiento/{id}/finalizar', [MantenimientoController::class, 'finalizar'], $perm('mantenimiento.update'));
+$router->post('mantenimiento/{id}/documento', [MantenimientoController::class, 'cargarDocumento'], $perm('mantenimiento.update'));
 $router->post('mantenimiento/{id}/eliminar', [MantenimientoController::class, 'eliminar'], $perm('mantenimiento.delete'));
 
 // ——— Proveedores ———
@@ -133,6 +135,7 @@ $router->get('combustible/create', [CombustibleController::class, 'create'], $pe
 $router->post('combustible', [CombustibleController::class, 'store'], $perm('combustible.create'));
 $router->get('combustible/{id}/edit', [CombustibleController::class, 'edit'], $perm('combustible.update'));
 $router->post('combustible/{id}', [CombustibleController::class, 'update'], $perm('combustible.update'));
+$router->post('combustible/{id}/documento', [CombustibleController::class, 'cargarDocumento'], $perm('combustible.update'));
 $router->post('combustible/{id}/eliminar', [CombustibleController::class, 'eliminar'], $perm('combustible.update'));
 
 // ——— Documentos ———

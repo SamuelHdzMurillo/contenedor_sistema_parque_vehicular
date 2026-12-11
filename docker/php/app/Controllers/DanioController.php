@@ -85,6 +85,14 @@ final class DanioController extends BaseController
         $this->redirect('danios/' . $id);
     }
 
+    public function cargarDocumento(Request $request, string $id): never
+    {
+        $this->validateCsrf($request);
+        $error = $this->danios->cargarDocumento((int) $id, $request->file('archivo'));
+        flash($error ? 'error' : 'success', $error ?? 'Documento firmado guardado correctamente.');
+        $this->redirect('danios/' . $id . '#documento');
+    }
+
     public function show(Request $request, string $id): never
     {
         $data = $this->danios->find((int) $id);
