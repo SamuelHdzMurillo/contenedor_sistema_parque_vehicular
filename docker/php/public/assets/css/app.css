@@ -3288,17 +3288,21 @@ a.tab-btn {
 }
 
 .danio-fotos-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
     gap: 1rem;
 }
 
 .danio-foto-card {
     position: relative;
+    display: inline-block;
+    max-width: 100%;
     border: 2px solid var(--border-color);
     border-radius: var(--radius-lg);
     overflow: hidden;
     background: var(--bg-code);
+    line-height: 0;
 }
 
 .danio-foto-link {
@@ -3307,15 +3311,12 @@ a.tab-btn {
 }
 
 .danio-foto-card img {
-    width: 100%;
-    height: 130px;
-    object-fit: cover;
+    width: auto;
+    height: auto;
+    max-width: min(100%, 420px);
+    max-height: 320px;
+    object-fit: contain;
     display: block;
-    transition: transform .2s ease;
-}
-
-.danio-foto-card:hover img {
-    transform: scale(1.04);
 }
 
 .danio-foto-delete {
@@ -3342,9 +3343,11 @@ a.tab-btn {
 }
 
 .danio-fotos-preview img {
-    width: 80px;
-    height: 80px;
-    object-fit: cover;
+    width: auto;
+    height: auto;
+    max-width: 160px;
+    max-height: 160px;
+    object-fit: contain;
     border-radius: var(--radius-sm);
     border: 1px solid var(--border-color);
 }
@@ -3369,8 +3372,11 @@ a.tab-btn {
 }
 
 .lightbox-overlay img {
+    width: auto;
+    height: auto;
     max-width: 92vw;
     max-height: 86vh;
+    object-fit: contain;
     border-radius: var(--radius-md);
     box-shadow: 0 10px 40px rgba(0, 0, 0, .5);
 }

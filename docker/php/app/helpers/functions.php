@@ -76,10 +76,29 @@ function view_path(string $path = ''): string
     return base_path('views' . ($path !== '' ? '/' . ltrim($path, '/') : ''));
 }
 
+/**
+ * Origen de la petición actual. Así los enlaces siguen la IP o el nombre
+ * con el que se abrió el sistema, sin depender de APP_URL.
+ */
+function app_base_url(): string
+{
+    $configured = rtrim((string) config('app', 'url'), '/');
+    $host = $_SERVER['HTTP_HOST'] ?? '';
+    if (!is_string($host) || !preg_match('/^[A-Za-z0-9.\-:\[\]]+$/', $host)) {
+        return $configured;
+    }
+
+    $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+    $scheme = $https ? 'https' : 'http';
+    $path = parse_url($configured, PHP_URL_PATH) ?: '';
+    $path = rtrim((string) $path, '/');
+
+    return $scheme . '://' . $host . $path;
+}
+
 function url(string $path = ''): string
 {
-    $base = rtrim((string) config('app', 'url'), '/');
-    return $base . '/' . ltrim($path, '/');
+    return rtrim(app_base_url(), '/') . '/' . ltrim($path, '/');
 }
 
 /** Ruta relativa al host actual (ideal para fetch/AJAX en el mismo sitio). */

@@ -37,7 +37,7 @@ ob_start();
             ?>
             <td style="width:25%;padding:3px;vertical-align:top;text-align:center;">
                 <?php if ($uri !== ''): ?>
-                <img src="<?= $uri ?>" style="width:100%;height:90px;object-fit:cover;border:2px solid #000;">
+                <img src="<?= $uri ?>" style="width:auto;height:auto;max-width:160px;max-height:120px;border:2px solid #000;">
                 <?php endif; ?>
             </td>
             <?php if (($i + 1) % 4 === 0): ?></tr><tr><?php endif; ?>
