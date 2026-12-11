@@ -50,6 +50,7 @@ $daniosAbiertos = $danios_abiertos ?? [];
             <div class="meta-item"><label>Fecha de inspección</label><span><?= format_date($i['fecha']) ?></span></div>
             <div class="meta-item"><label>Kilometraje</label><span><?= number_format((int) ($i['kilometraje'] ?? 0)) ?> km</span></div>
             <div class="meta-item"><label>Combustible (gasolina)</label><span><?= e(combustible_fraccion_etiqueta($i['nivel_combustible'] ?? null)) ?></span></div>
+            <div class="meta-item"><label>Tanque secundario</label><span><?= !empty($i['tanque_secundario']) ? e(combustible_fraccion_etiqueta($i['tanque_secundario_nivel'] ?? null)) : 'No' ?></span></div>
             <div class="meta-item"><label>Fecha de registro en sistema</label><span><?= format_datetime($i['created_at'] ?? null) ?></span></div>
         </div>
         <?php if (!empty($i['observaciones_generales'])): ?>

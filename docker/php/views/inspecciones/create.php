@@ -82,6 +82,7 @@ if ($selectedLuces === [] && !empty($vehiculo_luces_preset) && is_array($vehicul
             'valuePorcentaje' => old_nonempty('nivel_combustible', 100),
             'required' => false,
         ]); ?>
+        <?php App\Core\View::component('tanque-secundario-inspeccion'); ?>
         </div>
     </div>
 

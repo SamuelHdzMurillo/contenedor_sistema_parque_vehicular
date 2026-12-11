@@ -165,6 +165,7 @@ final class InspeccionRepository extends BaseRepository
             $this->execute(
                 'UPDATE inspecciones SET
                     folio = ?, vehiculo_id = ?, responsable_id = ?, kilometraje = ?, es_historico = ?, nivel_combustible = ?,
+                    tanque_secundario = ?, tanque_secundario_nivel = ?,
                     fecha = ?, observaciones_generales = ?, firma_digital = ?, resultado_general = ?
                  WHERE id = ?',
                 [
@@ -174,6 +175,8 @@ final class InspeccionRepository extends BaseRepository
                     (int) $data['kilometraje'],
                     !empty($data['es_historico']) ? 1 : 0,
                     $data['nivel_combustible'] ?? null,
+                    (int) ($data['tanque_secundario'] ?? 0),
+                    $data['tanque_secundario_nivel'] ?? null,
                     $data['fecha'],
                     $data['observaciones_generales'] ?? null,
                     $data['firma_digital'] ?? null,
@@ -219,9 +222,10 @@ final class InspeccionRepository extends BaseRepository
         try {
             $this->execute(
                 'INSERT INTO inspecciones (
-                    folio, vehiculo_id, responsable_id, kilometraje, es_historico, nivel_combustible, fecha,
+                    folio, vehiculo_id, responsable_id, kilometraje, es_historico, nivel_combustible,
+                    tanque_secundario, tanque_secundario_nivel, fecha,
                     observaciones_generales, firma_digital, resultado_general
-                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                 [
                     $data['folio'],
                     (int) $data['vehiculo_id'],
@@ -229,6 +233,8 @@ final class InspeccionRepository extends BaseRepository
                     (int) $data['kilometraje'],
                     !empty($data['es_historico']) ? 1 : 0,
                     $data['nivel_combustible'] ?? null,
+                    (int) ($data['tanque_secundario'] ?? 0),
+                    $data['tanque_secundario_nivel'] ?? null,
                     $data['fecha'],
                     $data['observaciones_generales'] ?? null,
                     $data['firma_digital'] ?? null,
@@ -309,7 +315,7 @@ final class InspeccionRepository extends BaseRepository
 
         $queryParams = array_merge($params, [$perPage, $offset]);
         $rows = $this->fetchAll(
-            "SELECT i.id, i.folio, i.fecha, i.kilometraje, i.nivel_combustible, i.resultado_general, i.documento_ruta,
+            "SELECT i.id, i.folio, i.fecha, i.kilometraje, i.nivel_combustible, i.tanque_secundario, i.tanque_secundario_nivel, i.resultado_general, i.documento_ruta,
                     v.numero_economico,
                     CONCAT(u.nombre, ' ', u.apellido_paterno) AS responsable_nombre,
                     (SELECT COUNT(*) FROM inspeccion_items ii WHERE ii.inspeccion_id = i.id AND ii.calificacion = 'malo') AS items_malo

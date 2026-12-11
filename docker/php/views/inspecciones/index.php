@@ -32,7 +32,12 @@
                     <td><?= e($i['numero_economico'] ?? '—') ?></td>
                     <td><?= e($i['responsable_nombre'] ?? '—') ?></td>
                     <td><?= number_format((int) ($i['kilometraje'] ?? 0)) ?></td>
-                    <td><?= e(combustible_fraccion_etiqueta($i['nivel_combustible'] ?? null)) ?></td>
+                    <td>
+                        <?= e(combustible_fraccion_etiqueta($i['nivel_combustible'] ?? null)) ?>
+                        <?php if (!empty($i['tanque_secundario'])): ?>
+                        <div class="text-muted" style="font-size:.8rem">Secundario <?= e(combustible_fraccion_etiqueta($i['tanque_secundario_nivel'] ?? null)) ?></div>
+                        <?php endif; ?>
+                    </td>
                     <td><span class="badge <?= ($i['resultado_general'] ?? '') === 'aprobada' ? 'badge-success' : (($i['resultado_general'] ?? '') === 'rechazada' ? 'badge-danger' : 'badge-warning') ?>"><?= e(ucfirst($i['resultado_general'] ?? '')) ?></span></td>
                     <td><?php App\Core\View::component('doc-firmado-estado', ['items' => [
                         ['label' => 'Inspección', 'cargado' => !empty($i['documento_ruta'])],

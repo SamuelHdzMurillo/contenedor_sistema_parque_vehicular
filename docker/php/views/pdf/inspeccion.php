@@ -65,6 +65,8 @@ ob_start();
         ['label' => 'Fecha de registro en sistema', 'value' => $i ? format_datetime($i['created_at'] ?? null) : ''],
         ['label' => 'Kilometraje al inspeccionar', 'value' => isset($i['kilometraje']) ? number_format((int) $i['kilometraje']) . ' km' : ''],
         ['label' => 'Nivel de combustible (gasolina)', 'value' => isset($i['nivel_combustible']) ? combustible_fraccion_etiqueta($i['nivel_combustible']) : ''],
+        ['label' => 'Tanque secundario', 'value' => !empty($i['tanque_secundario']) ? 'Sí' : 'No'],
+        ['label' => 'Nivel del tanque secundario', 'value' => !empty($i['tanque_secundario']) ? combustible_fraccion_etiqueta($i['tanque_secundario_nivel'] ?? null) : ''],
         ['label' => 'Inspección realizada por', 'value' => pdf_val($i['responsable_nombre'] ?? null, '')],
         ['label' => 'Resultado general', 'value' => pdf_val(isset($i['resultado_general']) ? ucfirst($i['resultado_general']) : null, '')],
     ]);

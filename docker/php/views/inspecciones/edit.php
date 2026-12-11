@@ -98,6 +98,10 @@ if ((int) $responsableActual > 0 && !in_array((int) $responsableActual, $respons
             'valuePorcentaje' => old_nonempty('nivel_combustible', $i['nivel_combustible'] ?? null),
             'required' => false,
         ]); ?>
+        <?php App\Core\View::component('tanque-secundario-inspeccion', [
+            'tieneTanque' => $i['tanque_secundario'] ?? 0,
+            'nivelTanque' => $i['tanque_secundario_nivel'] ?? null,
+        ]); ?>
         </div>
     </div>
 

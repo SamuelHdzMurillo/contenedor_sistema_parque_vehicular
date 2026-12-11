@@ -153,6 +153,7 @@ final class InspeccionService
             isset($data['fecha']) ? (string) $data['fecha'] : null
         );
         $data['nivel_combustible'] = $this->parseNivelCombustible($data);
+        $data = $this->normalizeTanqueSecundario($data);
         $id = $this->repo->createWithItems($data, $items, $lucesTablero);
         if (empty($data['es_historico'])) {
             $this->vehiculos->updateKilometraje((int) $data['vehiculo_id'], (int) $data['kilometraje'], $userId);
@@ -186,6 +187,7 @@ final class InspeccionService
             $data['resultado_general'] = $this->calcularResultadoGeneral($items);
             $data['folio'] = $before['folio'];
             $data['nivel_combustible'] = $this->parseNivelCombustible($data);
+            $data = $this->normalizeTanqueSecundario($data);
 
             $wasHistoric = !empty($before['es_historico']);
             $isHistoric = !empty($data['es_historico']);
@@ -307,6 +309,27 @@ final class InspeccionService
         }
 
         return $porcentaje;
+    }
+
+    private function normalizeTanqueSecundario(array $data): array
+    {
+        $raw = $data['tanque_secundario'] ?? 0;
+        $tiene = in_array($raw, [1, '1', true, 'on', 'si'], true) ? 1 : 0;
+        $data['tanque_secundario'] = $tiene;
+        if ($tiene !== 1) {
+            $data['tanque_secundario_nivel'] = null;
+            return $data;
+        }
+
+        $nivel = $this->parseNivelCombustible([
+            'nivel_combustible' => $data['tanque_secundario_nivel'] ?? '',
+        ]);
+        if ($nivel === null) {
+            throw new \InvalidArgumentException('Indique cuánto tiene el tanque secundario.');
+        }
+        $data['tanque_secundario_nivel'] = $nivel;
+
+        return $data;
     }
 
     private function calcularResultadoGeneral(array $items): string
